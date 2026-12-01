@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>go/tw-badminton · 國小羽球賽事追蹤 (v2.9)</title>
+  <title>go/tw-badminton · 國小羽球賽事追蹤 (v3.0)</title>
   <meta name="description" content="全臺國小羽球賽事時序追蹤器 — 全國必選置頂、北區預選、已完賽收折、時間/地區/已報名優先排序與義學國小正式賽程核對。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -473,7 +473,7 @@
     }
     .today-head-pin {
       position: absolute;
-      bottom: -7px;
+      bottom: -9px;
       transform: translateX(-50%);
       background: var(--red);
       color: #fff;
@@ -514,6 +514,7 @@
       font-size: 16px;
     }
     .gantt-title {
+      min-width: 3.5em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -810,6 +811,109 @@
       padding: 14px;
       z-index: 52;
     }
+    /* ===== v3.0 Launchcal / Roadmap 風格：雙層時間軸 + 色塊旁日期標籤 ===== */
+    .gm-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 0;
+      border-left: 1px solid var(--border-light);
+    }
+    .gm-cell:first-child { border-left: none; }
+    .gm-label { text-align: center; line-height: 1.3; }
+    .gm-label.is-today { color: var(--red); font-weight: 700; }
+    .gm-ticks {
+      position: relative;
+      height: 13px;
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .gm-ticks span {
+      position: absolute;
+      top: 0;
+      padding-left: 2px;
+      line-height: 13px;
+      white-space: nowrap;
+    }
+    .gantt-head { padding-bottom: 9px; }
+    .gantt-track { overflow: visible; background-image: none; }
+    .tick-grid { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .tick-grid i {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1px dashed var(--border);
+      opacity: 0.45;
+    }
+    .tick-grid i.m { border-left-style: solid; opacity: 0.9; border-left-color: var(--border-light); }
+    html.dark .tick-grid i { opacity: 0.35; }
+    .bar-label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Roboto Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text-sec);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 26;
+      padding: 2px 3px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+    }
+    .bar-label.live { color: var(--red); }
+    .bar-label.match { color: var(--green); }
+    .bar-label.reg { color: var(--blue-text); font-weight: 500; font-size: 10px; }
+    .bar-label.left { text-align: right; }
+
+    /* ===== v3.0 方案1：家長個人紀錄（我家小孩） ===== */
+    .kid-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      min-height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    button.kid-chip { cursor: pointer; font-family: inherit; touch-action: manipulation; }
+    .kid-chip.st-none { background: var(--bg-surface); border: 1px dashed var(--border); color: var(--text-muted); font-weight: 500; }
+    .kid-chip.st-c { background: var(--blue-bg); color: var(--blue-text); }
+    .kid-chip.st-u { background: var(--red); color: #fff; animation: kidPulse 1.6s ease-in-out infinite; }
+    html.dark .kid-chip.st-u { color: #131314; }
+    .kid-chip.st-d { background: var(--green-bg); color: var(--green); }
+    @keyframes kidPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 48, 37, 0.45); } 50% { box-shadow: 0 0 0 4px rgba(217, 48, 37, 0); } }
+    .tag-conflict { background: var(--amber); color: #fff; }
+    html.dark .tag-conflict { color: #131314; }
+    .sec-bar.kids-pri { background: var(--indigo-bg); color: var(--indigo); }
+    .kid-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+    .kid-row.is-unpaid { border-color: var(--red); background: var(--red-bg); }
+    .kid-row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .kid-st-group .seg-btn { min-height: 34px; padding: 0 10px; font-size: 12.5px; }
+    .kid-st-group .seg-btn.active.st-u { background: var(--red); color: #fff; }
+    .kid-st-group .seg-btn.active.st-d { background: var(--green-bg); color: var(--green); }
+    .kid-manage-item { display: flex; align-items: center; gap: 6px; }
+    .stat-chip.alert { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+    html.dark .stat-chip.alert { color: #131314; }
+    .stat-chip.warn { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); font-weight: 700; }
+    .modal-card.wide { width: min(560px, 94vw); max-height: 88vh; overflow-y: auto; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -823,6 +927,8 @@
     </div>
     <div class="appbar-right">
       <span class="tag tag-muted mono" title="基準日 (依臺灣時間自動更新)">📅 <span id="refDateDisplay">2026-11-22</span></span>
+      <a id="lnkCheckPage" href="check.html" class="btn btn-xs" title="每週巡檢專頁：依優先級排列待查賽事">🔍 每週巡檢</a>
+      <button id="btnKidsModal" type="button" class="btn btn-xs" title="自訂我家小孩標籤與同步連結（僅存於本機瀏覽器）">👨‍👩‍👧 我家小孩</button>
       <button id="btnCrawlerModal" type="button" class="btn btn-xs">📡 來源狀態</button>
       <button id="btnExportCsv" type="button" class="btn btn-xs">📥 CSV</button>
       <a href="#commentSection" class="btn btn-xs">💬 回報</a>
@@ -919,6 +1025,17 @@
       </div>
 
       <div class="filter-row">
+        <span class="group-label">我家</span>
+        <div class="filter-controls">
+          <label class="chk-chip"><input id="onlyKidsToggle" type="checkbox" /><span>👨‍👩‍👧 只看我家小孩賽事 (<span id="kidsEventCount">0</span>)</span></label>
+          <label class="chk-chip"><input id="onlyUnpaidToggle" type="checkbox" /><span>💸 待繳費 (<span id="unpaidCountBadge">0</span>)</span></label>
+          <span id="kidsNamesHint" class="tag tag-muted" style="font-size:12px;">尚未設定小孩</span>
+          <button id="btnKidsManage2" type="button" class="btn btn-xs">⚙ 管理小孩</button>
+          <button id="btnCopyKidsLink" type="button" class="btn btn-xs">📤 複製我家報名同步連結</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
         <span class="group-label">項目</span>
         <div class="filter-controls">
           <label class="chk-chip"><input type="checkbox" class="type-chk" value="團體" /><span>團體</span></label>
@@ -996,6 +1113,7 @@
               <th style="width:36px;text-align:center;">☆</th>
               <th style="width:60px;">區域</th>
               <th style="width:142px;">賽事名稱</th>
+              <th style="width:120px;" title="點選小孩標籤循環切換：— → 👀考慮中 → 💸已填表未繳費 → ✅完成報名">我家</th>
               <th style="width:148px;">項目</th>
               <th style="width:175px;">地點</th>
               <th style="width:118px;">報名截止</th>
@@ -1069,6 +1187,44 @@
         <a href="https://github.com/moonwind1985-annita-emma/tw-badminton-tracker" target="_blank" rel="noopener" class="btn btn-xs">GitHub Repo ↗</a>
       </div>
       <button id="btnConfirmCrawlerModal" type="button" class="btn-close-large">關閉</button>
+    </div>
+  </div>
+
+  <!-- 方案1：我家小孩管理（僅存本機 localStorage） -->
+  <div id="kidsModalOverlay" class="overlay">
+    <div class="modal-card wide" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-light);">
+        <strong style="font-size:14px;">👨‍👩‍👧 我家小孩標籤</strong>
+        <span class="tag tag-muted">🔒 僅存此瀏覽器</span>
+      </div>
+      <div id="kidsManageList" style="display:flex;flex-direction:column;gap:6px;margin:10px 0;"></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="newKidNameInput" type="text" class="inp" style="flex:1;" maxlength="12" placeholder="新增小孩標籤（如：哥哥、妹妹）" />
+        <button id="btnAddKid" type="button" class="btn btn-primary">＋ 新增</button>
+      </div>
+      <div class="sub-box" style="margin-bottom:10px;">
+        <strong style="font-size:12px;">📤 Permalink 同步（傳 LINE 給配偶 / 換手機）</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button id="btnCopyKidsLink2" type="button" class="btn">📋 複製同步連結</button>
+          <a id="lnkLineShare" href="#" target="_blank" rel="noopener" class="btn">💬 LINE 傳送</a>
+        </div>
+        <input id="kidsLinkPreview" type="text" class="inp mono" readonly style="width:100%;font-size:11px;" />
+        <span style="font-size:11.5px;color:var(--text-muted);">對方點開連結後可選擇「合併」或「取代」匯入；資料只編碼在網址 #my= 中，不經任何伺服器。</span>
+      </div>
+      <button id="btnCloseKidsModal" type="button" class="btn-close-large">關閉</button>
+    </div>
+  </div>
+
+  <!-- 方案1：URL Hash 匯入確認 -->
+  <div id="kidsImportOverlay" class="overlay">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <strong style="font-size:14px;">📥 匯入我家報名同步資料</strong>
+      <div id="kidsImportSummary" style="margin:10px 0;font-size:13px;line-height:1.6;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+        <button id="btnImportMerge" type="button" class="btn btn-primary">合併（保留本機並加入）</button>
+        <button id="btnImportReplace" type="button" class="btn">取代本機資料</button>
+      </div>
+      <button id="btnImportCancel" type="button" class="btn-close-large">取消</button>
     </div>
   </div>
 
@@ -1772,6 +1928,40 @@
         notes: "⏳ 由職業球團亞柏會館主辦，冬季場確切報名時間待官方公告。"
       },
       {
+        id: "ev-21lk",
+        region: "北區",
+        venue: "新北市・林口國中",
+        address: "新北市林口區民治路25號",
+        title: "115年林口教育基金會暨竹林山觀音寺盃羽球邀請賽 (國小高年級/中低年級五點團體接力)",
+        regStart: "2026-09-11",
+        regEnd: "2026-10-30",
+        matchStart: "2026-11-29",
+        matchEnd: "2026-11-29",
+        platform: "競賽咖 RaceGo 賽事專頁 (races/246)",
+        url: "https://www.racego.app/races/246",
+        grades: "國小高年級組、國小中低年級組（每校每組限報 3 隊）",
+        divisions: [
+          "國小高年級組：五點團體接力（男單、女單、男雙、女雙、混雙）",
+          "國小中、低年級組：五點團體接力（男單、女單、男雙、女雙、混雙）"
+        ],
+        eventsList: "國小高年級團體接力、國小中低年級團體接力（男單、女單、男雙、女雙、混雙）",
+        eligibility: "國小以學校為單位組隊報名，每學校每組限報 3 隊（各組上限 16 隊）。",
+        scoring: "五點團體接力賽制（男單、女單、男雙、女雙、混雙），詳見接力賽規則詳解。",
+        shuttlecock: "大會指定比賽球",
+        fee: "國小組 NT$1,000/隊（比賽當天會場繳交）",
+        drawDate: "2026-11-18",
+        organizer: "財團法人林口教育基金會、財團法人林口竹林山觀音寺｜承辦：新北市林口國中",
+        hasSchedule: true,
+        scheduleLabel: "RaceGo《參賽名單Final.pdf》＆《賽程1118.pdf》",
+        scheduleUrl: "https://www.racego.app/races/246",
+        yixueStatus: "✅ 賽程1118已公告・個人名單待核對 PDF 補登",
+        yixueEntries: [
+          { event: "國小團體接力賽（11/29 賽程1118）", players: "新北義學國小（隊伍參賽；個人出賽名單待人工核對《參賽名單Final.pdf》後補登）" }
+        ],
+        fbCheck: "已核對競賽咖 RaceGo races/246：報名 2026/09/11 12:00～10/30 17:00、比賽 11/29 08:00～18:00 於林口國中；國小高年級組 10/16 隊、中低年級組 10/16 隊，名單公告《參賽名單Final.pdf》、賽程公告《賽程1118.pdf》。義學隊伍參賽另由球隊頻道「義羽飛揚」11/29 比賽影片（義學 vs 林口A、義學 vs 麗林）佐證。RaceGo 對自動化抓取啟用 Cloudflare 防護，PDF 個人名單尚待人工開啟核對。",
+        notes: "🏫 11/29 林口在地團體接力邀請賽（已完賽）；個人名單請依官方 PDF 於抽屜「補充組別與姓名」欄位補登。"
+      },
+      {
         id: "ev-22",
         region: "南區",
         venue: "高雄市・亞柏會館",
@@ -1908,7 +2098,8 @@
         address: "臺北市松山區南京東路四段10號",
         title: "2027群岳盃全國羽球錦標賽－元旦場 (臺北站・國小分齡)",
         regStart: "2026-09-25",
-        regEnd: "2026-12-04",
+        regEnd: "2026-11-20",
+        regClosedEarly: true,
         matchStart: "2027-01-01",
         matchEnd: "2027-01-03",
         platform: "MY Livescore (opid=327299) & 群岳專網",
@@ -1926,10 +2117,10 @@
         hasSchedule: false,
         scheduleLabel: "",
         scheduleUrl: "",
-        yixueStatus: "🔒 報名中(12/04截止)・待12/18正式賽程公布",
+        yixueStatus: "🔒 已額滿提前截止(11/20)・待12/18正式賽程公布",
         yixueEntries: [],
-        fbCheck: "已核對「群岳羽球概念館 FB 粉專」與 MY Livescore (opid=327299)：元旦連假臺北紅館場 12/04 截止報名、12/18 公告賽程。",
-        notes: "🟢 2027 元旦連假臺北紅館開年首戰！現正開放報名中。"
+        fbCheck: "已核對 MY Livescore (opid=327299) 報名頁即時狀態：原公告 12/04 截止，實際已於 11/20 前額滿提前關閉報名（顯示已截止）；12/18 公告賽程。",
+        notes: "⛔ 已額滿・提前截止報名（原訂 12/04）！2027 元旦連假臺北紅館開年首戰，待 12/18 賽程公告。"
       },
       {
         id: "ev-24cy-tc",
@@ -1938,7 +2129,8 @@
         address: "臺中市北屯區山西路三段/指定群岳館",
         title: "2027群岳盃全國羽球錦標賽－元旦場 (臺中站・國小分齡)",
         regStart: "2026-09-25",
-        regEnd: "2026-12-04",
+        regEnd: "2026-11-20",
+        regClosedEarly: true,
         matchStart: "2027-01-01",
         matchEnd: "2027-01-03",
         platform: "MY Livescore (opid=328444) & 群岳專網",
@@ -1956,10 +2148,10 @@
         hasSchedule: false,
         scheduleLabel: "",
         scheduleUrl: "",
-        yixueStatus: "🔒 報名中・與臺北元旦場同期",
+        yixueStatus: "🔒 已額滿提前截止(11/20)・與臺北元旦場同期",
         yixueEntries: [],
-        fbCheck: "已核對「群岳羽球概念館 FB 粉專」與 MY Livescore (opid=328444)：中部元旦連假專屬報名頁 go.mylivescore.link/?opid=328444。",
-        notes: "🟢 中部球友元旦連假免北上即可參加的分齡盃賽。"
+        fbCheck: "已核對 MY Livescore (opid=328444) 報名頁即時狀態：原公告 12/04 截止，實際已於 11/20 前額滿提前關閉報名（顯示已截止）。",
+        notes: "⛔ 已額滿・提前截止報名（原訂 12/04）！中部元旦連假分齡盃賽，待賽程公告。"
       },
       {
         id: "ev-24fd",
@@ -2118,35 +2310,6 @@
         yixueEntries: [],
         fbCheck: "已交叉核對「超力運動用品 FB」、競賽規程 (11/20截止、11/27 19:00 FB直播抽籤) 與 MY Livescore (opid=326156)。",
         notes: "🔥 寒假南部最大規模經典全國賽！11/27 晚間 FB 直播抽籤。"
-      },
-      {
-        id: "ev-26fh",
-        region: "北區",
-        venue: "桃園市・龍潭名人堂羽球館",
-        address: "桃園市龍潭區民生路141巷150號",
-        title: "2027名人堂兒童羽球訓練營暨對抗賽 (國小寒假五日梯)",
-        regStart: "2026-10-22",
-        regEnd: "2027-01-15",
-        matchStart: "2027-01-25",
-        matchEnd: "2027-01-29",
-        platform: "LAPGO 桃園名人堂專頁",
-        url: "https://lapgo.com.tw/web/fhgh202701",
-        grades: "國小一～六年級學童組",
-        divisions: ["國小學童分級訓練與結業單雙打對抗賽（寒假五日全日梯次）"],
-        eventsList: "單打、雙打",
-        eligibility: "全國國小一～六年級學童皆可報名。",
-        scoring: "依分組實力循環對抗計分。",
-        shuttlecock: "名人堂訓練與比賽級用球",
-        fee: "依 LAPGO 桃園名人堂簡章公告（含五日專業教練團與場地）",
-        drawDate: "2027-01-18",
-        organizer: "桃園龍潭名人堂羽球館、LAPGO",
-        hasSchedule: false,
-        scheduleLabel: "",
-        scheduleUrl: "",
-        yixueStatus: "🔒 報名中(01/15截止)",
-        yixueEntries: [],
-        fbCheck: "已核對 LAPGO 專屬頁 lapgo.com.tw/web/fhgh202701 與桃園羽球社團：報名期 2026/10/22~2027/01/15，活動日 2027/01/25~01/29。",
-        notes: "🟢 桃園龍潭名人堂花園大飯店旁專用羽球館寒假營隊暨實戰對抗，現正開放報名中。"
       },
       {
         id: "ev-26gf",
@@ -2693,37 +2856,6 @@
         notes: "暑假開始前南部國際級 10 面 PU 空調場館分齡賽。"
       },
       {
-        id: "ev-42",
-        region: "全國",
-        venue: "臺北市・臺北體育館",
-        address: "臺北市松山區南京東路四段10號",
-        title: "VICTOR 116年中華民國羽球協會暑期羽球育樂營 (國小學童梯次)",
-        regStart: "2027-05-10",
-        regEnd: "2027-06-18",
-        regConfirmed: false,
-        matchStart: "2027-07-05",
-        matchEnd: "2027-07-09",
-        platform: "中華羽協 116年度行事曆專頁 (id=213)",
-        url: "https://www.ctb.org.tw/information.asp?id=213",
-        docUrl: "https://www.ctb.org.tw/upload/files/116%E5%B9%B4%E5%BA%A6%E8%A1%8C%E4%BA%8B%E6%9B%86.pdf",
-        grades: "國小一～六年級學童（依程度分組教學與分組對抗賽）",
-        divisions: ["國小暑期基礎推廣班", "國小進階實戰對抗班（五天密集訓練與結業對抗）"],
-        eventsList: "基本步伐、技術指導、結業分組單雙打對抗",
-        eligibility: "全國國小在學學童皆可報名參加。",
-        scoring: "結業分組對抗採單局 15 / 21 分落地得分制。",
-        shuttlecock: "VICTOR 中華羽協官方育樂營指定用球",
-        fee: "依中華羽協 116 年育樂營簡章公告為準",
-        drawDate: "2027-06-25",
-        organizer: "中華民國羽球協會 (CTBA)",
-        hasSchedule: false,
-        scheduleLabel: "",
-        scheduleUrl: "",
-        yixueStatus: "官方暑期訓練營隊",
-        yixueEntries: [],
-        fbCheck: "已直接核對中華羽協官網最新發布之《116年度工作計畫行事曆 PDF》第 2 頁：明列 07/05~07/09 於臺北體育館辦理「116年育樂營」。",
-        notes: "已正式寫入中華羽協 116 年度官方行事曆（07/05～07/09 臺北紅館），低年級與社團生暑期入門首選。"
-      },
-      {
         id: "ev-43",
         region: "全國",
         venue: "待中華羽協公告 (依116年行事曆潛優計畫)",
@@ -2820,10 +2952,10 @@
     const UNCONFIRMED_REG_IDS = new Set([
       "ev-21", "ev-25", "ev-27", "ev-28", "ev-30", "ev-31", "ev-32",
       "ev-33", "ev-34", "ev-35", "ev-36", "ev-37", "ev-37b", "ev-38", "ev-39",
-      "ev-40", "ev-41", "ev-42", "ev-43", "ev-44", "ev-45"
+      "ev-40", "ev-41", "ev-43", "ev-44", "ev-45"
     ]);
     const OPTIONAL_REGIONS = ["北區", "中區", "南區", "東區"];
-    const ALL_GROUP_KEYS = ["reg_active", "nat_unreg", "regional_unreg", "north_unreg", "mid_unreg", "south_unreg", "east_unreg", "done"];
+    const ALL_GROUP_KEYS = ["kids_active", "reg_active", "nat_unreg", "regional_unreg", "north_unreg", "mid_unreg", "south_unreg", "east_unreg", "done"];
     let events = [...INITIAL_EVENTS];
     let currentHorizon = "3m"; // '3m' | '8m' (預設未來 3 個月，自動隱藏未公告確切報名時間之賽事)
     let activeGanttMonths = [];
@@ -2838,12 +2970,340 @@
     let isGanttDoneOpen = false;
     let ganttDoneClosedDuringSearch = false;
     // Default for below tournament list: ONLY expand registered tournaments in progress or upcoming; collapse all others!
-    let openSections = new Set(["reg_active"]);
+    let openSections = new Set(["kids_active", "reg_active"]);
     let manualClosedDuringFilter = new Set();
 
     let favorites = JSON.parse(localStorage.getItem("tw_badminton_favs_v1") || "[]");
     let manualRegisteredIds = JSON.parse(localStorage.getItem("tw_badminton_reg_ids_v28") || "[]");
     let customRosters = JSON.parse(localStorage.getItem("tw_badminton_yixue_rosters_v26") || "{}");
+
+    // ===== v3.0 方案1：家長個人紀錄自家小孩報名賽事（純本機 localStorage ＋ URL Hash LINE 同步） =====
+    const PUBLIC_SITE_URL = "https://moonwind1985-annita-emma.github.io/tw-badminton-tracker/";
+    const KIDS_STORE_KEY = "tw_badminton_kids_v1";
+    const KID_STATUS = {
+      c: { icon: "👀", label: "考慮中" },
+      u: { icon: "💸", label: "已填表未繳費" },
+      d: { icon: "✅", label: "完成報名" }
+    };
+    const KID_STATUS_CYCLE = ["", "c", "u", "d"];
+    function loadKidsData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KIDS_STORE_KEY) || "null");
+        if (raw && Array.isArray(raw.kids) && raw.entries && typeof raw.entries === "object") return raw;
+      } catch (_) {}
+      return { kids: [], entries: {} };
+    }
+    let kidsData = loadKidsData();
+    function saveKidsData() {
+      localStorage.setItem(KIDS_STORE_KEY, JSON.stringify(kidsData));
+    }
+    function newKidId(usedIds) {
+      const used = new Set(usedIds || kidsData.kids.map(k => k.id));
+      let n = 1;
+      while (used.has(`k${n}`)) n++;
+      return `k${n}`;
+    }
+    function getKidEntry(evId, kidId) {
+      const m = kidsData.entries[evId];
+      return (m && m[kidId] && m[kidId].st) ? m[kidId] : null;
+    }
+    function getEventKidEntries(ev) {
+      return kidsData.kids
+        .map(k => ({ kid: k, entry: getKidEntry(ev.id, k.id) }))
+        .filter(x => x.entry)
+        .map(x => ({ kid: x.kid, st: x.entry.st, note: x.entry.note || "" }));
+    }
+    function hasKidEntry(ev) {
+      return kidsData.kids.some(k => getKidEntry(ev.id, k.id));
+    }
+    function hasKidUnpaid(ev) {
+      return kidsData.kids.some(k => (getKidEntry(ev.id, k.id) || {}).st === "u");
+    }
+    function setKidStatus(evId, kidId, st) {
+      const cur = (kidsData.entries[evId] || {})[kidId] || {};
+      if (!st) {
+        if (kidsData.entries[evId]) {
+          delete kidsData.entries[evId][kidId];
+          if (!Object.keys(kidsData.entries[evId]).length) delete kidsData.entries[evId];
+        }
+      } else {
+        if (!kidsData.entries[evId]) kidsData.entries[evId] = {};
+        kidsData.entries[evId][kidId] = { st, note: cur.note || "" };
+      }
+      saveKidsData();
+    }
+    function setKidNote(evId, kidId, note) {
+      const e = getKidEntry(evId, kidId);
+      if (!e) return;
+      e.note = String(note || "").trim().slice(0, 80);
+      saveKidsData();
+      renderAll();
+    }
+    function isDrawerOpenFor(evId) {
+      return document.getElementById("detailDrawerOverlay").classList.contains("open") &&
+        document.getElementById("drawerTitle").dataset.evId === evId;
+    }
+    function applyKidStatus(evId, kidId, st, e) {
+      if (e) e.stopPropagation();
+      setKidStatus(evId, kidId, st);
+      renderAll();
+      if (isDrawerOpenFor(evId)) openDetailDrawer(evId, currentDrawerMode);
+    }
+    function cycleKidStatus(evId, kidId, e) {
+      const cur = (getKidEntry(evId, kidId) || {}).st || "";
+      const next = KID_STATUS_CYCLE[(KID_STATUS_CYCLE.indexOf(cur) + 1) % KID_STATUS_CYCLE.length];
+      applyKidStatus(evId, kidId, next, e);
+    }
+    // Launchcal 撞期偵測：同一位小孩勾選兩場比賽日期重疊之賽事
+    function datesOverlap(a, b) {
+      return a.matchStart <= b.matchEnd && b.matchStart <= a.matchEnd;
+    }
+    function getKidConflicts(ev, kidId) {
+      if (!getKidEntry(ev.id, kidId)) return [];
+      return events.filter(o => o.id !== ev.id && getKidEntry(o.id, kidId) && datesOverlap(ev, o));
+    }
+    function getEventConflicts(ev) {
+      return kidsData.kids
+        .map(k => ({ kid: k, others: getKidConflicts(ev, k.id) }))
+        .filter(x => x.others.length > 0);
+    }
+    function conflictTagHtml(ev, compact) {
+      const c = getEventConflicts(ev);
+      if (!c.length) return "";
+      const tip = c.map(x => `${x.kid.name}：與 ${x.others.map(o => `${shortTitle(o)}(${shortRange(o.matchStart, o.matchEnd)})`).join("、")} 日期重疊`).join("\n");
+      return `<span class="tag tag-conflict" title="${escapeHtml(tip)}">${compact ? "⚠️" : "⚠️ 撞期"}</span>`;
+    }
+    function kidChipsHtml(ev, interactive) {
+      if (!kidsData.kids.length) {
+        return interactive
+          ? `<button type="button" class="kid-chip st-none" onclick="openKidsModal(event)" title="先設定我家小孩標籤">＋小孩</button>`
+          : "";
+      }
+      return kidsData.kids.map(k => {
+        const e = getKidEntry(ev.id, k.id);
+        const st = e ? e.st : "";
+        if (!interactive && !st) return "";
+        const meta = KID_STATUS[st];
+        const label = `${escapeHtml(k.name)}${meta ? meta.icon : ""}`;
+        const tip = `${k.name}：${meta ? meta.label : "未標記"}${e && e.note ? `｜${e.note}` : ""}${interactive ? "（點選切換）" : ""}`;
+        return interactive
+          ? `<button type="button" class="kid-chip st-${st || "none"}" title="${escapeHtml(tip)}" onclick="cycleKidStatus('${ev.id}', '${k.id}', event)">${label}</button>`
+          : `<span class="kid-chip st-${st}" title="${escapeHtml(tip)}">${label}</span>`;
+      }).join("");
+    }
+
+    // Permalink：壓縮編碼至 #my=（z.=deflate-raw / j.=純 JSON），不經任何伺服器
+    function b64urlEncode(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function b64urlDecode(str) {
+      let s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      const bin = atob(s);
+      return Uint8Array.from(bin, c => c.charCodeAt(0));
+    }
+    async function pipeBytes(bytes, stream) {
+      const rs = new Blob([bytes]).stream().pipeThrough(stream);
+      return new Uint8Array(await new Response(rs).arrayBuffer());
+    }
+    function compactKidsPayload() {
+      const validIds = new Set(events.map(ev => ev.id));
+      const kidIds = new Set(kidsData.kids.map(k => k.id));
+      const e = {};
+      Object.entries(kidsData.entries).forEach(([evId, m]) => {
+        if (!validIds.has(evId)) return;
+        Object.entries(m || {}).forEach(([kidId, x]) => {
+          if (!kidIds.has(kidId) || !x || !KID_STATUS[x.st]) return;
+          (e[evId] = e[evId] || {})[kidId] = x.note ? [x.st, x.note] : x.st;
+        });
+      });
+      return { v: 1, k: kidsData.kids.map(k => [k.id, k.name]), e };
+    }
+    function siteBaseUrl() {
+      return /^https?:$/.test(location.protocol) ? location.href.split("#")[0] : PUBLIC_SITE_URL;
+    }
+    async function buildKidsSyncUrl() {
+      const raw = new TextEncoder().encode(JSON.stringify(compactKidsPayload()));
+      let token = `j.${b64urlEncode(raw)}`;
+      if (typeof CompressionStream === "function") {
+        try {
+          const z = await pipeBytes(raw, new CompressionStream("deflate-raw"));
+          const zt = `z.${b64urlEncode(z)}`;
+          if (zt.length < token.length) token = zt;
+        } catch (_) {}
+      }
+      return `${siteBaseUrl()}#my=${token}`;
+    }
+    async function decodeKidsToken(token) {
+      const mode = token.slice(0, 1);
+      let bytes = b64urlDecode(token.slice(2));
+      if (mode === "z") bytes = await pipeBytes(bytes, new DecompressionStream("deflate-raw"));
+      else if (mode !== "j") throw new Error("unknown token");
+      const obj = JSON.parse(new TextDecoder().decode(bytes));
+      const kids = (Array.isArray(obj.k) ? obj.k : [])
+        .filter(x => Array.isArray(x) && x[0] && x[1])
+        .map(([id, name]) => ({ id: String(id).slice(0, 8), name: String(name).slice(0, 12) }));
+      const kidIds = new Set(kids.map(k => k.id));
+      const entries = {};
+      Object.entries(obj.e || {}).forEach(([evId, m]) => {
+        Object.entries(m || {}).forEach(([kidId, v]) => {
+          const st = Array.isArray(v) ? v[0] : v;
+          const note = Array.isArray(v) ? String(v[1] || "").slice(0, 80) : "";
+          if (!KID_STATUS[st] || !kidIds.has(kidId)) return;
+          (entries[evId] = entries[evId] || {})[kidId] = { st, note };
+        });
+      });
+      return { kids, entries };
+    }
+    function mergeKidsData(incoming) {
+      const idMap = {};
+      incoming.kids.forEach(k => {
+        const same = kidsData.kids.find(x => x.name === k.name);
+        if (same) {
+          idMap[k.id] = same.id;
+        } else {
+          const nid = newKidId();
+          kidsData.kids.push({ id: nid, name: k.name });
+          idMap[k.id] = nid;
+        }
+      });
+      Object.entries(incoming.entries).forEach(([evId, m]) => {
+        Object.entries(m).forEach(([kidId, x]) => {
+          const target = idMap[kidId];
+          if (!target) return;
+          (kidsData.entries[evId] = kidsData.entries[evId] || {})[target] = { st: x.st, note: x.note || "" };
+        });
+      });
+    }
+    async function copyKidsSyncLink() {
+      if (!kidsData.kids.length) {
+        alert("請先新增至少一位小孩標籤（如：哥哥、妹妹）。");
+        openKidsModal();
+        return;
+      }
+      const url = await buildKidsSyncUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        alert(`✅ 已複製我家報名同步連結（${kidsData.kids.length} 位小孩、${Object.keys(compactKidsPayload().e).length} 場賽事）\n可直接貼到 LINE 給配偶，或在新手機點開匯入。`);
+      } catch (_) {
+        prompt("請長按複製以下同步連結：", url);
+      }
+    }
+    async function refreshKidsLinkPreview() {
+      const input = document.getElementById("kidsLinkPreview");
+      const line = document.getElementById("lnkLineShare");
+      if (!kidsData.kids.length) {
+        input.value = "（請先新增小孩）";
+        line.href = "#";
+        return;
+      }
+      const url = await buildKidsSyncUrl();
+      input.value = url;
+      line.href = `https://line.me/R/msg/text/?${encodeURIComponent(`🏸 我家羽球賽事報名同步連結（點開即可匯入）：\n${url}`)}`;
+    }
+    function renderKidsManageList() {
+      const el = document.getElementById("kidsManageList");
+      if (!kidsData.kids.length) {
+        el.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);">尚未設定小孩。新增後即可在賽事抽屜與清單快速標記 👀 考慮中 / 💸 已填表未繳費 / ✅ 完成報名。</div>`;
+        return;
+      }
+      el.innerHTML = kidsData.kids.map(k => {
+        const n = events.filter(ev => getKidEntry(ev.id, k.id)).length;
+        return `
+          <div class="kid-manage-item">
+            <input type="text" class="inp" style="flex:1;" maxlength="12" value="${escapeHtml(k.name)}" onchange="renameKid('${k.id}', this.value)" />
+            <span class="tag tag-muted mono">${n} 場</span>
+            <button type="button" class="btn btn-xs" onclick="removeKid('${k.id}')">🗑 刪除</button>
+          </div>`;
+      }).join("");
+    }
+    function openKidsModal(e) {
+      if (e) e.stopPropagation();
+      renderKidsManageList();
+      refreshKidsLinkPreview();
+      document.getElementById("kidsModalOverlay").classList.add("open");
+    }
+    function closeKidsModal() {
+      document.getElementById("kidsModalOverlay").classList.remove("open");
+    }
+    function addKid(name) {
+      const nm = String(name || "").trim().slice(0, 12);
+      if (!nm) return false;
+      if (kidsData.kids.some(k => k.name === nm)) {
+        alert("已有相同名稱的小孩標籤。");
+        return false;
+      }
+      kidsData.kids.push({ id: newKidId(), name: nm });
+      saveKidsData();
+      return true;
+    }
+    function renameKid(kidId, name) {
+      const nm = String(name || "").trim().slice(0, 12);
+      const k = kidsData.kids.find(x => x.id === kidId);
+      if (!k || !nm) { renderKidsManageList(); return; }
+      k.name = nm;
+      saveKidsData();
+      renderAll();
+      refreshKidsLinkPreview();
+    }
+    function removeKid(kidId) {
+      const k = kidsData.kids.find(x => x.id === kidId);
+      if (!k || !confirm(`確定刪除「${k.name}」及其所有報名紀錄？`)) return;
+      kidsData.kids = kidsData.kids.filter(x => x.id !== kidId);
+      Object.keys(kidsData.entries).forEach(evId => {
+        delete kidsData.entries[evId][kidId];
+        if (!Object.keys(kidsData.entries[evId]).length) delete kidsData.entries[evId];
+      });
+      saveKidsData();
+      renderKidsManageList();
+      refreshKidsLinkPreview();
+      renderAll();
+    }
+    function addKidFromDrawer(evId) {
+      const input = document.getElementById("drawerNewKidInput");
+      if (input && addKid(input.value)) {
+        renderAll();
+        openDetailDrawer(evId, currentDrawerMode);
+      }
+    }
+    let pendingKidsImport = null;
+    function clearKidsHash() {
+      if (/^#my=/.test(location.hash) && history.replaceState) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    }
+    async function checkKidsHashImport() {
+      const m = location.hash.match(/^#my=([^&]+)/);
+      if (!m) return;
+      try {
+        pendingKidsImport = await decodeKidsToken(decodeURIComponent(m[1]));
+      } catch (_) {
+        alert("同步連結格式有誤或已損毀，無法匯入。");
+        clearKidsHash();
+        return;
+      }
+      const recs = Object.values(pendingKidsImport.entries).reduce((a, x) => a + Object.keys(x).length, 0);
+      const unpaid = Object.values(pendingKidsImport.entries).reduce((a, x) => a + Object.values(x).filter(v => v.st === "u").length, 0);
+      document.getElementById("kidsImportSummary").innerHTML = `
+        小孩標籤：<b>${pendingKidsImport.kids.map(k => escapeHtml(k.name)).join("、") || "（無）"}</b><br/>
+        報名紀錄：<b class="mono">${recs}</b> 筆${unpaid ? `（其中 <b style="color:var(--red);">💸 待繳費 ${unpaid}</b> 筆）` : ""}<br/>
+        <span style="color:var(--text-muted);font-size:12px;">本機目前：${kidsData.kids.length} 位小孩。資料僅存於此瀏覽器。</span>`;
+      document.getElementById("kidsImportOverlay").classList.add("open");
+    }
+    function finishKidsImport(mode) {
+      if (pendingKidsImport && mode === "merge") mergeKidsData(pendingKidsImport);
+      if (pendingKidsImport && mode === "replace") kidsData = { kids: pendingKidsImport.kids, entries: pendingKidsImport.entries };
+      if (mode) {
+        saveKidsData();
+        document.getElementById("onlyKidsToggle").checked = kidsData.kids.length > 0;
+      }
+      pendingKidsImport = null;
+      document.getElementById("kidsImportOverlay").classList.remove("open");
+      clearKidsHash();
+      renderAll();
+    }
 
     if (localStorage.getItem("tw_badminton_theme") === "dark") {
       document.documentElement.classList.add("dark");
@@ -2884,6 +3344,7 @@
       "ev-20": "宜蘭中小運",
       "ev-20ym": "梅好羽你嘉年華",
       "ev-21": "冬季亞柏盃",
+      "ev-21lk": "竹林山觀音寺盃",
       "ev-22": "力羽美新手盃",
       "ev-23": "樂穎盃",
       "ev-23ld": "羅東飛羽盃",
@@ -2895,7 +3356,6 @@
       "ev-29": "山城盃",
       "ev-25ncue": "彰師大盃",
       "ev-26": "樹德超力盃",
-      "ev-26fh": "名人堂寒假營",
       "ev-26gf": "一線入魂",
       "ev-26by": "比格楊冒險者盃",
       "ev-27": "台羽盃",
@@ -2914,7 +3374,6 @@
       "ev-39": "久樘國小盃",
       "ev-40": "SuperKids(6月)",
       "ev-41": "港都群岳盃",
-      "ev-42": "羽協暑期育樂營",
       "ev-43": "二次分齡賽(U15)",
       "ev-44": "群岳盃(臺北暑期)",
       "ev-45": "葛瑪蘭盃"
@@ -3103,6 +3562,7 @@
       const st = computeStatus(ev);
       if (st === "已結束" || st === "比賽中") return true;
       if (getRegistrationState(ev).isRegistered) return true;
+      if (hasKidEntry(ev)) return true;
       const { limit3m, end3mMonth, end8mMonth } = getHorizonBounds();
       if (currentHorizon === "3m") {
         // 未來3個月版本：若三個月內尚未公告確切報名時間（或開放報名在3個月後），先從表裡隱藏
@@ -3155,7 +3615,9 @@
       const q = document.getElementById("searchInput").value.trim();
       const onlyUrgent = document.getElementById("onlyUrgentToggle").checked;
       const onlyFav = document.getElementById("onlyFavToggle").checked;
-      return Boolean(q || selectedStatuses.size > 0 || selectedTypes.size > 0 || onlyUrgent || onlyFav);
+      const onlyKids = document.getElementById("onlyKidsToggle").checked;
+      const onlyUnpaid = document.getElementById("onlyUnpaidToggle").checked;
+      return Boolean(q || selectedStatuses.size > 0 || selectedTypes.size > 0 || onlyUrgent || onlyFav || onlyKids || onlyUnpaid);
     }
 
     function isGroupOpen(key) {
@@ -3266,6 +3728,40 @@
       return ((idx + offsetInMonth) / activeGanttMonths.length) * 100;
     }
 
+    // ===== v3.0 Launchcal / Roadmap 風格日期工具 =====
+    const WEEKDAY_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+    const AXIS_TICK_DAYS = [1, 10, 20];
+    let TICK_GRID_HTML = "";
+    function addDaysIso(isoStr, n) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + n);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function weekdayOf(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return WEEKDAY_ZH[new Date(y, m - 1, d).getDay()];
+    }
+    // 例：12/25-26(五六)、01/01-03(五六日)、11/29(日)、01/23-29、12/30-01/02
+    function inlineDateLabel(s, e) {
+      if (!s) return "";
+      e = e || s;
+      const sm = s.slice(5, 7), sd = s.slice(8, 10), em = e.slice(5, 7), ed = e.slice(8, 10);
+      const span = daysBetween(s, e) + 1;
+      let wk = "";
+      if (span >= 1 && span <= 3) {
+        const arr = [];
+        for (let i = 0; i < span; i++) arr.push(weekdayOf(addDaysIso(s, i)));
+        wk = `(${arr.join("")})`;
+      }
+      if (s === e) return `${sm}/${sd}${wk}`;
+      if (sm === em) return `${sm}/${sd}-${ed}${wk}`;
+      return `${sm}/${sd}-${em}/${ed}${wk}`;
+    }
+    function axisPct(monthIdx, day) {
+      const m = activeGanttMonths[monthIdx];
+      return ((monthIdx + (day - 1) / m.days) / activeGanttMonths.length) * 100;
+    }
+
     function syncGanttTimelineAxis(ganttDoneOpen) {
       const { limit3m, end8mMonth } = getHorizonBounds();
       const startYm = ganttDoneOpen ? "2026-09" : REF_TODAY.slice(0, 7);
@@ -3277,11 +3773,17 @@
       const todayYm = REF_TODAY.slice(0, 7);
       const todayPinLeft = Math.min(98.5, Math.max(1.5, pctPos(REF_TODAY, "today")));
       const pinHtml = `<div class="today-head-pin" style="left:${todayPinLeft}%;">${REF_TODAY.slice(5)}</div>`;
-      document.getElementById("ganttMonthsHeader").innerHTML = activeGanttMonths.map(m =>
-        m.ym === todayYm
-          ? `<span style="color:var(--red);font-weight:700;">${m.label}</span>`
-          : `<span>${m.label}</span>`
+      // 雙層時間軸刻度：上層月份、下層 1 / 10 / 20 旬刻度
+      document.getElementById("ganttMonthsHeader").innerHTML = activeGanttMonths.map(m => `
+        <div class="gm-cell">
+          <span class="gm-label ${m.ym === todayYm ? "is-today" : ""}">${m.label}</span>
+          <div class="gm-ticks">${AXIS_TICK_DAYS.map(d => `<span style="left:${((d - 1) / m.days) * 100}%;">${d}</span>`).join("")}</div>
+        </div>`
       ).join("") + pinHtml;
+      // 極淡垂直輔助格線（月初實線、10 / 20 日虛線）
+      TICK_GRID_HTML = `<div class="tick-grid">${activeGanttMonths.map((m, idx) =>
+        AXIS_TICK_DAYS.map(d => (idx === 0 && d === 1) ? "" : `<i class="${d === 1 ? "m" : ""}" style="left:${axisPct(idx, d).toFixed(3)}%;"></i>`).join("")
+      ).join("")}</div>`;
     }
 
     function buildGoogleCalUrl(ev, mode = "match") {
@@ -3340,12 +3842,15 @@
       document.getElementById("drawerBadges").innerHTML = `
         ${regionTag(ev.region)}
         ${statusTag(ev)}
+        ${ev.regClosedEarly ? `<span class="tag tag-urgent">⛔ 額滿提前截止</span>` : ""}
+        ${conflictTagHtml(ev)}
         ${getEventTypes(ev).map(t => `<span class="tag tag-muted">${t}</span>`).join("")}
         <span class="tag tag-muted mono">${ev.id.toUpperCase()}</span>
       `;
       const drawerTitleEl = document.getElementById("drawerTitle");
       drawerTitleEl.textContent = shortTitle(ev);
       drawerTitleEl.title = ev.title;
+      drawerTitleEl.dataset.evId = ev.id;
 
       document.getElementById("drawerModeTabs").innerHTML = [
         ["all", "總覽"],
@@ -3468,12 +3973,58 @@
         `;
       }
 
-      if (currentDrawerMode === "reg") {
-        document.getElementById("drawerBody").innerHTML = `${linksBarHtml}${divisionsBoxHtml}${kvHtml}${yixueBoxHtml}`;
-      } else if (currentDrawerMode === "match") {
-        document.getElementById("drawerBody").innerHTML = `${linksBarHtml}${yixueBoxHtml}${kvHtml}${divisionsBoxHtml}`;
+      // 方案1：我家小孩報名紀錄（Buganizer Hotlists 風格）
+      let kidsBoxHtml = "";
+      if (!kidsData.kids.length) {
+        kidsBoxHtml = `
+          <div class="sub-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <strong style="font-size:12px;">👨‍👩‍👧 我家報名紀錄</strong>
+              <span class="tag tag-muted">🔒 僅存本機</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="drawerNewKidInput" type="text" class="inp" style="flex:1;" maxlength="12" placeholder="先新增小孩標籤（如：哥哥、妹妹）" onkeydown="if(event.key==='Enter')addKidFromDrawer('${ev.id}')" />
+              <button type="button" class="btn btn-primary" onclick="addKidFromDrawer('${ev.id}')">＋ 新增</button>
+            </div>
+          </div>`;
       } else {
-        document.getElementById("drawerBody").innerHTML = `${linksBarHtml}${yixueBoxHtml}${divisionsBoxHtml}${kvHtml}`;
+        const kidRows = kidsData.kids.map(k => {
+          const e = getKidEntry(ev.id, k.id);
+          const st = e ? e.st : "";
+          const conflicts = getKidConflicts(ev, k.id);
+          const btns = [["", "—"], ["c", "👀 考慮中"], ["u", "💸 已填表未繳費"], ["d", "✅ 完成報名"]].map(([code, label]) =>
+            `<button type="button" class="seg-btn ${st === code ? `active st-${code}` : ""}" onclick="applyKidStatus('${ev.id}', '${k.id}', '${code}', event)">${label}</button>`
+          ).join("");
+          return `
+            <div class="kid-row ${st === "u" ? "is-unpaid" : ""}">
+              <div class="kid-row-head">
+                <strong style="font-size:13px;">${escapeHtml(k.name)}</strong>
+                <div class="seg-group kid-st-group">${btns}</div>
+              </div>
+              ${st === "u" ? `<span style="font-size:12px;font-weight:700;color:var(--red);">💸 已填表但尚未繳費，請記得於截止 ${escapeHtml(isRegConfirmed(ev) ? ev.regEnd.slice(5) : "")} 前完成繳費！</span>` : ""}
+              ${st ? `<input type="text" class="inp" style="width:100%;" maxlength="80" value="${escapeHtml(e.note || "")}" placeholder="組別 / 搭檔備註（如：小四男雙・搭檔 王小明）" onchange="setKidNote('${ev.id}', '${k.id}', this.value)" />` : ""}
+              ${conflicts.length ? `<span style="font-size:12px;font-weight:600;color:var(--amber);">⚠️ 撞期：與 ${conflicts.map(o => `${escapeHtml(shortTitle(o))}（${shortRange(o.matchStart, o.matchEnd)}）`).join("、")} 比賽日期重疊</span>` : ""}
+            </div>`;
+        }).join("");
+        kidsBoxHtml = `
+          <div class="sub-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <strong style="font-size:12px;">👨‍👩‍👧 我家報名紀錄</strong>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn btn-xs" onclick="openKidsModal(event)">⚙ 管理</button>
+                <button type="button" class="btn btn-xs" onclick="copyKidsSyncLink()">📤 同步連結</button>
+              </div>
+            </div>
+            ${kidRows}
+          </div>`;
+      }
+
+      if (currentDrawerMode === "reg") {
+        document.getElementById("drawerBody").innerHTML = `${linksBarHtml}${kidsBoxHtml}${divisionsBoxHtml}${kvHtml}${yixueBoxHtml}`;
+      } else if (currentDrawerMode === "match") {
+        document.getElementById("drawerBody").innerHTML = `${linksBarHtml}${yixueBoxHtml}${kidsBoxHtml}${kvHtml}${divisionsBoxHtml}`;
+      } else {
+        document.getElementById("drawerBody").innerHTML = `${linksBarHtml}${kidsBoxHtml}${yixueBoxHtml}${divisionsBoxHtml}${kvHtml}`;
       }
 
       document.getElementById("detailDrawerOverlay").classList.add("open");
@@ -3518,6 +4069,27 @@
       const st = computeStatus(ev);
       const matchClass = st === "比賽中" ? "bar-live" : "bar-match";
 
+      // Inline Date Label（色塊旁直接印日期；靠右邊界 >78% 時改印於橫條左側）
+      const mEndPct = mLeft + mWidth;
+      const labelCls = st === "比賽中" ? "live" : "match";
+      const matchText = inlineDateLabel(ev.matchStart, ev.matchEnd);
+      const matchLabelLeft = mEndPct > 78;
+      let regLabelText = "";
+      let regLabelHtml = "";
+      if (st === "報名中" && confirmedReg) {
+        regLabelText = `迄${ev.regEnd.slice(5).replace("-", "/")}`;
+        const gap = mLeft - rRight;
+        if (!matchLabelLeft && gap >= 12) {
+          regLabelHtml = `<span class="bar-label reg" style="left:calc(${rRight}% + 3px);">${regLabelText}</span>`;
+        } else if (!matchLabelLeft && rLeft >= 12) {
+          regLabelHtml = `<span class="bar-label reg left" style="right:calc(${100 - rLeft}% + 3px);">${regLabelText}</span>`;
+        }
+      }
+      const mergedText = (regLabelText && !regLabelHtml) ? `${regLabelText} · ${matchText}` : matchText;
+      const matchLabelHtml = matchLabelLeft
+        ? `<span class="bar-label ${labelCls} left" style="right:calc(${100 - mLeft}% + 4px);">${mergedText}</span>`
+        : `<span class="bar-label ${labelCls}" style="left:calc(${mEndPct}% + 4px);">${mergedText}</span>`;
+
       let regBar = "";
       if (!confirmedReg) {
         regBar = `<div class="bar-reg-tentative" style="left:${rLeft}%;width:${rWidth}%;" onclick="openDetailDrawer('${ev.id}', 'reg', event)" title="預估報名檔期（官方確切日期尚未公告）"></div>`;
@@ -3536,14 +4108,19 @@
               <span class="gantt-title" title="${escapeHtml(ev.title)}">${escapeHtml(shortTitle(ev))}</span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              ${kidChipsHtml(ev, false)}
+              ${conflictTagHtml(ev, true)}
               ${regState.isVerified ? `<span class="tag tag-yixue">義學</span>` : (regState.isManual ? `<span class="tag tag-open">已報</span>` : "")}
               ${statusTag(ev)}
             </div>
           </div>
           <div class="gantt-track">
+            ${TICK_GRID_HTML}
             <div class="today-line" style="left:${todayLeft}%;"></div>
             ${regBar}
+            ${regLabelHtml}
             <div class="${matchClass}" style="left:${mLeft}%;width:${mWidth}%;" onclick="openDetailDrawer('${ev.id}', 'match', event)" title="比賽：${ev.matchStart}~${ev.matchEnd}"></div>
+            ${matchLabelHtml}
           </div>
         </div>
       `;
@@ -3563,6 +4140,12 @@
           </td>
           <td style="white-space:nowrap;">${regionTag(ev.region)}</td>
           <td style="font-weight:600;white-space:nowrap;" title="${escapeHtml(ev.title)}">${escapeHtml(shortTitle(ev))}</td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;">
+              ${kidChipsHtml(ev, true)}
+              ${conflictTagHtml(ev)}
+            </div>
+          </td>
           <td>
             <div style="display:flex;flex-wrap:wrap;gap:3px;">
               ${types.map(t => `<span class="tag tag-muted">${t}</span>`).join("")}
@@ -3604,6 +4187,8 @@
       const onlyUrgent = document.getElementById("onlyUrgentToggle").checked;
       const onlyFav = document.getElementById("onlyFavToggle").checked;
       const hideRestricted = document.getElementById("hideRestrictedToggle").checked;
+      const onlyKids = document.getElementById("onlyKidsToggle").checked;
+      const onlyUnpaid = document.getElementById("onlyUnpaidToggle").checked;
       const showGantt = document.getElementById("chkShowGantt").checked;
       const showTable = document.getElementById("chkShowTable").checked;
 
@@ -3631,7 +4216,7 @@
       document.getElementById("tablePanelBtnTxt").textContent = isTableBodyOpen ? "▾ 收折細節清單" : "▸ 展開細節清單";
 
       // Sync Table Collapse Preset Buttons
-      const isDefaultOpenState = !isFilterAutoExpandActive() && openSections.size === 1 && openSections.has("reg_active") && isTableBodyOpen;
+      const isDefaultOpenState = !isFilterAutoExpandActive() && openSections.size === 2 && openSections.has("kids_active") && openSections.has("reg_active") && isTableBodyOpen;
       const isAllExpandedState = !isFilterAutoExpandActive() && ALL_GROUP_KEYS.every(k => openSections.has(k)) && isTableBodyOpen;
       const isAllCollapsedState = !isFilterAutoExpandActive() && openSections.size === 0;
       document.getElementById("btnCollapseDefault").classList.toggle("btn-active", isDefaultOpenState);
@@ -3669,16 +4254,37 @@
       document.getElementById("favCountBadge").textContent = favorites.length;
       document.getElementById("crawlerTotalCount").textContent = events.length;
 
+      // 方案1：我家小孩（localStorage）計數
+      const hasKids = kidsData.kids.length > 0;
+      const kidsEventCount = events.filter(hasKidEntry).length;
+      const unpaidCount = events
+        .filter(e => computeStatus(e) !== "已結束")
+        .reduce((acc, e) => acc + getEventKidEntries(e).filter(x => x.st === "u").length, 0);
+      const conflictCount = events.filter(e => computeStatus(e) !== "已結束" && getEventConflicts(e).length > 0).length;
+      document.getElementById("kidsEventCount").textContent = kidsEventCount;
+      const unpaidBadge = document.getElementById("unpaidCountBadge");
+      unpaidBadge.textContent = unpaidCount;
+      unpaidBadge.style.color = unpaidCount > 0 ? "var(--red)" : "";
+      unpaidBadge.style.fontWeight = unpaidCount > 0 ? "700" : "";
+      document.getElementById("kidsNamesHint").textContent = hasKids
+        ? kidsData.kids.map(k => k.name).join("・")
+        : "尚未設定小孩";
+
       document.getElementById("kpiStrip").innerHTML = `
         <button type="button" class="stat-chip" onclick="resetAllFilters()" title="重設檢視">全部 <b>${counts.total}</b></button>
         <button type="button" class="stat-chip ${selectedStatuses.has('比賽中') ? 'active' : ''}" onclick="quickToggleStatus('比賽中')">🔴 LIVE <b>${counts.live}</b></button>
         <button type="button" class="stat-chip ${selectedStatuses.has('報名中') ? 'active' : ''}" onclick="quickToggleStatus('報名中')">🟢 報名中 <b>${counts.open}</b></button>
         <button type="button" class="stat-chip ${onlyUrgent ? 'active' : ''}" onclick="document.getElementById('onlyUrgentToggle').click()">🔥 10日截止 <b>${counts.urgent}</b></button>
         <button type="button" class="stat-chip ${onlyReg ? 'active' : ''}" onclick="document.getElementById('onlyRegToggle').click()">✅ 已報名・義學 <b>${totalRegCount}</b></button>
+        ${hasKids ? `
+        <button type="button" class="stat-chip ${onlyKids ? 'active' : ''}" onclick="document.getElementById('onlyKidsToggle').click()" title="只看我家小孩標記之賽事">👨‍👩‍👧 我家 <b>${kidsEventCount}</b></button>
+        <button type="button" class="stat-chip ${unpaidCount > 0 ? 'alert' : ''} ${onlyUnpaid ? 'active' : ''}" onclick="document.getElementById('onlyUnpaidToggle').click()" title="已填表但尚未繳費">💸 待繳費 <b>${unpaidCount}</b></button>
+        ${conflictCount > 0 ? `<button type="button" class="stat-chip warn" onclick="document.getElementById('onlyKidsToggle').checked=true;renderAll();" title="同一位小孩有日期重疊之賽事">⚠️ 撞期 <b>${conflictCount}</b></button>` : ""}
+        ` : `<button type="button" class="stat-chip" onclick="openKidsModal(event)" title="設定我家小孩，個人紀錄報名狀態">👨‍👩‍👧 設定我家小孩</button>`}
       `;
 
       const hasCustomFilters = Boolean(
-        q || onlyReg || onlyUrgent || onlyFav || hideRestricted ||
+        q || onlyReg || onlyUrgent || onlyFav || hideRestricted || onlyKids || onlyUnpaid ||
         selectedStatuses.size > 0 || selectedTypes.size > 0 ||
         !(selectedRegions.size === 1 && selectedRegions.has("北區"))
       );
@@ -3688,7 +4294,9 @@
       const filtered = scopedEvents.filter(ev => {
         const st = computeStatus(ev);
         const info = getEffectiveScheduleInfo(ev);
-        if (ev.region !== "全國" && !selectedRegions.has(ev.region)) return false;
+        if (ev.region !== "全國" && !selectedRegions.has(ev.region) && !hasKidEntry(ev)) return false;
+        if (onlyKids && !hasKidEntry(ev)) return false;
+        if (onlyUnpaid && !hasKidUnpaid(ev)) return false;
         if (selectedStatuses.size > 0 && !selectedStatuses.has(st)) return false;
         if (selectedTypes.size > 0) {
           const evTypes = getEventTypes(ev);
@@ -3730,15 +4338,18 @@
         document.getElementById("btnToggleGanttDone").classList.add("hidden");
         document.getElementById("tableCountInfo").textContent = "(0 場)";
         document.getElementById("ganttContainer").innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-muted);">無符合條件賽事${currentHorizon === "3m" && hiddenInSelectedRegions > 0 ? `（未來3個月另有 ${hiddenInSelectedRegions} 場未定報名賽事已隱藏，可切換至「未來 8 個月」檢視）` : ""}</div>`;
-        document.getElementById("tableBody").innerHTML = `<tr><td colspan="9" style="padding:24px;text-align:center;color:var(--text-muted);">無符合條件賽事</td></tr>`;
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="10" style="padding:24px;text-align:center;color:var(--text-muted);">無符合條件賽事</td></tr>`;
         return;
       }
 
       // Shared Built-in Priority Buckets: 1. ✅ 已報名・義學 -> 2. 🏆 全國賽 -> 3. 分區 (依時間或地區) -> 4. 📁 已完賽 (預設收折)
-      const regActive = activeEvents
+      // 0. 👨‍👩‍👧 我家小孩（本機標記）永遠置頂
+      const kidsActive = activeEvents.filter(hasKidEntry).sort(compareByTime);
+      const nonKidActive = activeEvents.filter(e => !hasKidEntry(e));
+      const regActive = nonKidActive
         .filter(e => getRegistrationState(e).isRegistered)
         .sort(currentSortMode === "region" ? compareByRegion : compareByTime);
-      const unregActive = activeEvents.filter(e => !getRegistrationState(e).isRegistered);
+      const unregActive = nonKidActive.filter(e => !getRegistrationState(e).isRegistered);
       const unregNational = unregActive.filter(e => e.region === "全國").sort(compareByTime);
       const unregRegionalByTime = unregActive
         .filter(e => e.region !== "全國")
@@ -3750,6 +4361,7 @@
 
       // 1. 賽事排程 (Gantt): Active/upcoming UNCOLLAPSED with 已報名・義學 built-in top priority; finished COLLAPSED by default
       let ganttGroups = [
+        { label: "👨‍👩‍👧 我家小孩", cls: "kids-pri", items: kidsActive },
         { label: "✅ 已報名・義學", cls: "reg-pri", items: regActive },
         { label: "🏆 全國賽", cls: "nat", items: unregNational }
       ];
@@ -3801,6 +4413,7 @@
 
       // 2. 細節清單 (Table): Collapsible groups, default ONLY reg_active expanded
       let tableGroups = [
+        { key: "kids_active", label: "👨‍👩‍👧 我家小孩", cls: "kids-pri", items: kidsActive, isDone: false },
         { key: "reg_active", label: "✅ 已報名・義學", cls: "reg-pri", items: regActive, isDone: false },
         { key: "nat_unreg", label: "🏆 全國賽", cls: "nat", items: unregNational, isDone: false }
       ];
@@ -3835,11 +4448,11 @@
         const bodyRows = !open ? "" : (
           g.items.length > 0
             ? g.items.map(ev => renderTableRow(ev, g.isDone)).join("")
-            : `<tr><td colspan="9" style="padding:10px 14px;color:var(--text-muted);font-size:12.5px;">尚無進行中／未開賽之已報名賽事（已完賽場次歸入下方「📁 已完賽」；點選任一賽事可按「＋標記已報」）</td></tr>`
+            : `<tr><td colspan="10" style="padding:10px 14px;color:var(--text-muted);font-size:12.5px;">尚無進行中／未開賽之已報名賽事（已完賽場次歸入下方「📁 已完賽」；點選任一賽事可按「＋標記已報」）</td></tr>`
         );
         return `
           <tr onclick="toggleSectionGroup('${g.key}', event)" style="cursor:pointer;">
-            <td colspan="9" style="padding:0;">
+            <td colspan="10" style="padding:0;">
               <div class="sec-bar collapsible ${g.cls}">
                 <span>${open ? "▾" : "▸"} ${g.label} (${g.items.length})</span>
                 <span class="sec-toggle-pill">${open ? "收折" : "展開"}</span>
@@ -3866,8 +4479,10 @@
       manualClosedDuringFilter.clear();
       isGanttDoneOpen = false;
       ganttDoneClosedDuringSearch = false;
-      openSections = new Set(["reg_active"]);
+      openSections = new Set(["kids_active", "reg_active"]);
       isTableBodyOpen = true;
+      document.getElementById("onlyKidsToggle").checked = false;
+      document.getElementById("onlyUnpaidToggle").checked = false;
       document.querySelectorAll(".st-chk, .type-chk").forEach(c => { c.checked = false; });
       document.getElementById("onlyRegToggle").checked = false;
       document.getElementById("onlyUrgentToggle").checked = false;
@@ -3884,7 +4499,7 @@
       });
     });
     document.getElementById("btnCollapseDefault").addEventListener("click", () => {
-      openSections = new Set(["reg_active"]);
+      openSections = new Set(["kids_active", "reg_active"]);
       manualClosedDuringFilter.clear();
       isTableBodyOpen = true;
       renderAll();
@@ -3937,7 +4552,7 @@
         renderAll();
       });
     });
-    ["onlyRegToggle", "onlyUrgentToggle", "onlyFavToggle", "hideRestrictedToggle", "chkShowGantt", "chkShowTable"].forEach(id => {
+    ["onlyRegToggle", "onlyUrgentToggle", "onlyFavToggle", "hideRestrictedToggle", "onlyKidsToggle", "onlyUnpaidToggle", "chkShowGantt", "chkShowTable"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
         manualClosedDuringFilter.clear();
         renderAll();
@@ -3954,8 +4569,51 @@
     });
     document.getElementById("btnClearFilters").addEventListener("click", resetAllFilters);
 
+    // 方案1：我家小孩 Modal / 同步連結 / 匯入
+    ["btnKidsModal", "btnKidsManage2"].forEach(id => {
+      document.getElementById(id).addEventListener("click", openKidsModal);
+    });
+    ["btnCopyKidsLink", "btnCopyKidsLink2"].forEach(id => {
+      document.getElementById(id).addEventListener("click", copyKidsSyncLink);
+    });
+    function submitNewKid() {
+      const input = document.getElementById("newKidNameInput");
+      if (addKid(input.value)) {
+        input.value = "";
+        renderKidsManageList();
+        refreshKidsLinkPreview();
+        renderAll();
+      }
+    }
+    document.getElementById("btnAddKid").addEventListener("click", submitNewKid);
+    document.getElementById("newKidNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitNewKid();
+    });
+    document.getElementById("btnCloseKidsModal").addEventListener("click", closeKidsModal);
+    document.getElementById("kidsModalOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "kidsModalOverlay") closeKidsModal();
+    });
+    document.getElementById("lnkLineShare").addEventListener("click", (e) => {
+      if (!kidsData.kids.length) { e.preventDefault(); alert("請先新增至少一位小孩標籤。"); }
+    });
+    document.getElementById("btnImportMerge").addEventListener("click", () => finishKidsImport("merge"));
+    document.getElementById("btnImportReplace").addEventListener("click", () => {
+      if (confirm("確定以連結內容「完全覆蓋」本機我家小孩紀錄？")) finishKidsImport("replace");
+    });
+    document.getElementById("btnImportCancel").addEventListener("click", () => finishKidsImport(null));
+    document.getElementById("kidsImportOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "kidsImportOverlay") finishKidsImport(null);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (document.getElementById("kidsImportOverlay").classList.contains("open")) finishKidsImport(null);
+      closeKidsModal();
+    });
+    window.addEventListener("hashchange", checkKidsHashImport);
+
     // Compact Feedback Notes
     const INITIAL_COMMENTS = [
+      { time: "2026-12-01", author: "系統", type: "情報補充", content: "v3.0：群岳盃元旦場(臺北/臺中)已額滿提前於 11/20 截止；補登 11/29《竹林山觀音寺盃》團體賽(義學隊伍參賽)；移除名人堂寒假營、暑期育樂營等非比賽營隊，共 54 場。新增甘特日期標籤與旬刻度、👨‍👩‍👧 我家小孩報名紀錄(LINE 同步連結)、🔍 每週巡檢專頁" },
       { time: "2026-11-24", author: "系統", type: "日期勘誤", content: "依 SurveyCake 報名表截圖精準校對《聖誕舞動山水盃》：12/25(五)-12/26(六) 於舞動陽光-泰山運動中心(全興路167號)、國小四下/五六年級男女團體賽($2,000/隊)、11/30(一)21:00截止" },
       { time: "2026-11-22", author: "系統", type: "賽程名單", content: "新增排程「未來 3 個月 / 未來 8 個月」切換按鈕；3 個月模式自動隱藏尚未公告確切報名時間之賽事，並修正《宜蘭中小運》時間排序" },
       { time: "2026-11-21", author: "系統", type: "賽程名單", content: "補登《桃園航空城盃》LAPGO 官方賽程與比數：新北義學 鄭又心 晉級小四女單八強（並列第五名）" },
@@ -4009,13 +4667,15 @@
     });
 
     document.getElementById("btnExportCsv").addEventListener("click", () => {
-      const headers = ["區域", "已報名", "賽事", "地點", "報名起", "報名迄", "比賽起", "比賽迄", "狀態", "義學名單", "章程網址", "賽程網址"];
+      const headers = ["區域", "已報名", "我家小孩", "賽事", "地點", "報名起", "報名迄", "比賽起", "比賽迄", "狀態", "義學名單", "章程網址", "賽程網址"];
       const rows = events.filter(isInHorizonScope).map(e => {
         const info = getEffectiveScheduleInfo(e);
         const reg = getRegistrationState(e).isRegistered ? "是" : "否";
         const confirmed = isRegConfirmed(e);
         return [
-          e.region, reg, `"${shortTitle(e).replace(/"/g, '""')}"`, `"${shortVenue(e.venue)}"`,
+          e.region, reg,
+          `"${getEventKidEntries(e).map(x => `${x.kid.name}:${KID_STATUS[x.st].label}${x.note ? `(${x.note})` : ""}`).join(" / ").replace(/"/g, '""')}"`,
+          `"${shortTitle(e).replace(/"/g, '""')}"`, `"${shortVenue(e.venue)}"`,
           confirmed ? e.regStart : "待公告", confirmed ? e.regEnd : "待公告",
           e.matchStart, e.matchEnd, computeStatus(e),
           `"${info.rosterText.replace(/"/g, '""')}"`, e.url, info.scheduleUrl || ""
@@ -4024,7 +4684,7 @@
       const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `tw_badminton_${REF_TODAY}_${currentHorizon}_v29.csv`;
+      a.download = `tw_badminton_${REF_TODAY}_${currentHorizon}_v30.csv`;
       a.click();
     });
 
@@ -4046,6 +4706,7 @@
 
     renderAll();
     renderComments();
+    checkKidsHashImport();
   </script>
 </body>
 </html>

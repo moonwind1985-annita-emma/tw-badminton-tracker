@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>go/tw-badminton · 🔍 每週巡檢專頁</title>
+  <meta name="description" content="國小羽球賽事追蹤器 — 每週巡檢清單：P0 待出賽程表、P1 北區/全國待查簡章、P2 其他分區。" />
+  <style>
+    :root {
+      --bg-app: #f8f9fa; --bg-surface: #ffffff; --bg-subtle: #f1f3f4; --bg-hover: #f1f3f4;
+      --border: #dadce0; --border-light: #e8eaed; --text: #202124; --text-sec: #5f6368; --text-muted: #80868b;
+      --blue: #1a73e8; --blue-text: #1967d2; --blue-bg: #e8f0fe; --green: #188038; --green-bg: #e6f4ea;
+      --red: #d93025; --red-bg: #fce8e6; --amber: #b06000; --amber-bg: #fef7e0; --indigo: #3949ab; --indigo-bg: #e8eaf6;
+    }
+    html.dark {
+      --bg-app: #131314; --bg-surface: #1e1f20; --bg-subtle: #282a2c; --bg-hover: #2d2f31;
+      --border: #3c4043; --border-light: #2d2f31; --text: #e8eaed; --text-sec: #9aa0a6; --text-muted: #80868b;
+      --blue: #8ab4f8; --blue-text: #8ab4f8; --blue-bg: rgba(138,180,248,.16); --green: #81c995; --green-bg: rgba(129,201,149,.16);
+      --red: #f28b82; --red-bg: rgba(242,139,130,.16); --amber: #fdd663; --amber-bg: rgba(253,214,99,.15); --indigo: #9fa8da; --indigo-bg: rgba(159,168,218,.16);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-app); color: var(--text); font: 13.5px/1.45 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif; }
+    .mono { font-family: 'Roboto Mono', ui-monospace, monospace; }
+    a { color: var(--blue-text); }
+    .appbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 14px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
+    .appbar h1 { font-size: 15px; margin: 0; font-weight: 600; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .panel h2 { font-size: 13px; margin: 0 0 8px; color: var(--text-sec); font-weight: 600; }
+    .btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface); color: var(--text); font-size: 12.5px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+    .btn:hover { background: var(--bg-hover); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    html.dark .btn.primary { color: #202124; }
+    .btn.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-text); font-weight: 600; }
+    .btn-xs { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+    .row-flex { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .spacer { flex: 1; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .p0 { background: var(--red-bg); color: var(--red); }
+    .p1 { background: var(--amber-bg); color: var(--amber); }
+    .p2 { background: var(--bg-subtle); color: var(--text-sec); }
+    .reg { background: var(--indigo-bg); color: var(--indigo); }
+    .item { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--border-light); }
+    .item:first-child { border-top: none; }
+    .item.checked { opacity: .55; }
+    .item.checked .ttl { text-decoration: line-through; }
+    .ttl { font-weight: 600; }
+    .meta { font-size: 12px; color: var(--text-sec); }
+    .reason { font-size: 12px; color: var(--text); margin-top: 2px; }
+    .chk { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; cursor: pointer; user-select: none; }
+    .chk input { width: 16px; height: 16px; margin: 0; }
+    .item.checked .chk { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+    .progress { height: 6px; background: var(--bg-subtle); border-radius: 3px; overflow: hidden; min-width: 120px; flex: 1; max-width: 260px; }
+    .progress > i { display: block; height: 100%; background: var(--green); }
+    .rules { font-size: 12px; color: var(--text-sec); margin: 0; padding-left: 18px; }
+    .err { color: var(--red); font-size: 13px; }
+    @media (max-width: 640px) {
+      .item { grid-template-columns: 1fr; }
+      .item .acts { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <h1>🔍 每週巡檢專頁</h1>
+    <span class="meta">臺灣今日 <b id="todayLbl" class="mono"></b> · 週次 <b id="weekLbl" class="mono"></b></span>
+    <span class="spacer"></span>
+    <a class="btn" href="index.html">← 回追蹤器</a>
+    <button id="btnTheme" class="btn" type="button">🌓</button>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2>📡 報名平台總表（每週先掃一輪）</h2>
+      <div class="row-flex">
+        <a class="btn primary" href="https://mylivescore.tw/matches.html" target="_blank" rel="noopener">🏸 MY Livescore 報名中總表</a>
+        <a class="btn" href="https://www.racego.app/races" target="_blank" rel="noopener">🏁 競賽咖 RaceGo</a>
+        <a class="btn" href="http://www.bsaila.com.tw/cups/list.aspx" target="_blank" rel="noopener">🏆 盃賽網 Bsaila</a>
+        <a class="btn" href="https://rallytw.tw/" target="_blank" rel="noopener">🎾 RALLY TW</a>
+        <a class="btn" href="https://www.beclass.com/default.php?name=ShowList&op=ShowRegist" target="_blank" rel="noopener">📝 BeClass</a>
+        <a class="btn" href="https://lapgo.com.tw/activity" target="_blank" rel="noopener">🏃 LAPGO</a>
+        <a class="btn" href="https://www.ctb.org.tw/information.asp?id=227" target="_blank" rel="noopener">🇹🇼 中華羽協</a>
+      </div>
+      <ul class="rules" style="margin-top:8px;">
+        <li><b>P0</b>：報名已截止、尚未出賽程表 → 盯賽程表/名單公告，解鎖義學國小正式出賽名單（只依官方賽程表填名，嚴禁臆測）。</li>
+        <li><b>P1</b>：北區/全國、120 天內「⏳ 報名待定」→ 查簡章；報名中賽事 → 核對報名網<b>即時截標／額滿提前截止</b>狀態。</li>
+        <li><b>P2</b>：其他分區或中遠期預估檔期。排除訓練營、冬夏令營、育樂營等非正式比賽。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="row-flex" style="margin-bottom:8px;">
+        <span class="meta">排序：</span>
+        <button class="btn btn-xs sort-btn" data-sort="priority" type="button">優先級</button>
+        <button class="btn btn-xs sort-btn" data-sort="time" type="button">時間</button>
+        <button class="btn btn-xs sort-btn" data-sort="unchecked" type="button">未檢查優先</button>
+        <span class="spacer"></span>
+        <span class="meta">本週已檢查 <b id="progressTxt" class="mono">0/0</b></span>
+        <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+        <button id="btnReset" class="btn btn-xs" type="button">↺ 重設本週紀錄</button>
+      </div>
+      <div class="row-flex" style="margin-bottom:6px;" id="countChips"></div>
+      <div id="list"><div class="meta">載入賽事清單中…</div></div>
+    </section>
+  </main>
+
+  <script>
+    const CHECK_STORE_KEY = "tw_badminton_check_v1";
+    const P1_WINDOW_DAYS = 120;
+
+    if (localStorage.getItem("tw_badminton_theme") === "dark") document.documentElement.classList.add("dark");
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("tw_badminton_theme", dark ? "dark" : "light");
+    });
+
+    function taiwanToday() {
+      try {
+        const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+        const g = t => p.find(x => x.type === t).value;
+        return `${g("year")}-${g("month")}-${g("day")}`;
+      } catch (_) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+    const TODAY = taiwanToday();
+    function addDays(iso, n) {
+      const d = new Date(iso + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    function daysBetween(a, b) {
+      return Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 86400000);
+    }
+    function isoWeekKey(iso) {
+      const d = new Date(iso + "T00:00:00Z");
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const wk = Math.ceil(((d - y0) / 86400000 + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(wk).padStart(2, "0")}`;
+    }
+    const WEEK = isoWeekKey(TODAY);
+    document.getElementById("todayLbl").textContent = TODAY;
+    document.getElementById("weekLbl").textContent = WEEK;
+
+    function loadChecks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CHECK_STORE_KEY) || "null");
+        if (raw && raw.week === WEEK && raw.ids) return raw;
+      } catch (_) {}
+      return { week: WEEK, ids: {} }; // 新的一週自動重設
+    }
+    let checks = loadChecks();
+    function saveChecks() { localStorage.setItem(CHECK_STORE_KEY, JSON.stringify(checks)); }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function shortRange(s, e) {
+      if (!s || !e) return s || "";
+      if (s === e) return s.slice(5);
+      if (s.slice(0, 7) === e.slice(0, 7)) return `${s.slice(5)}~${e.slice(8)}`;
+      return `${s.slice(5)}~${e.slice(5)}`;
+    }
+
+    // 直接讀取 index.html 內之 INITIAL_EVENTS / UNCONFIRMED_REG_IDS / SHORT_TITLES_BY_ID（單一資料來源）
+    async function loadEventData() {
+      const res = await fetch("index.html", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const src = await res.text();
+      const evStart = src.indexOf("const INITIAL_EVENTS = [");
+      const evEnd = src.indexOf("const UNCONFIRMED_REG_IDS");
+      const unEnd = src.indexOf("]);", evEnd);
+      const stStart = src.indexOf("const SHORT_TITLES_BY_ID = {");
+      const stEnd = src.indexOf("};", stStart);
+      if ([evStart, evEnd, unEnd, stStart, stEnd].some(x => x < 0)) throw new Error("index.html 資料區塊格式改變");
+      const code = src.slice(evStart, evEnd) + src.slice(evEnd, unEnd + 3) + "\n" + src.slice(stStart, stEnd + 2) +
+        "\nreturn { events: INITIAL_EVENTS, unconfirmed: UNCONFIRMED_REG_IDS, shortTitles: SHORT_TITLES_BY_ID };";
+      return new Function(code)();
+    }
+
+    let DATA = null;
+    let sortMode = "priority";
+
+    function isRegConfirmed(ev) { return ev.regConfirmed !== false && !DATA.unconfirmed.has(ev.id); }
+    function isRestricted(ev) { return /非跨縣市|離島縣內/.test(ev.yixueStatus || ""); }
+    function shortTitle(ev) { return DATA.shortTitles[ev.id] || ev.title; }
+    function status(ev) {
+      if (TODAY >= ev.matchStart && TODAY <= ev.matchEnd) return "比賽中";
+      if (TODAY > ev.matchEnd) return "已結束";
+      if (!isRegConfirmed(ev)) return "報名待定";
+      if (TODAY >= ev.regStart && TODAY <= ev.regEnd) return "報名中";
+      if (TODAY < ev.regStart) return "即將開放";
+      return "待開賽";
+    }
+
+    function classify(ev) {
+      const st = status(ev);
+      if (st === "已結束") return null;
+      const confirmed = isRegConfirmed(ev);
+      const skip = isRestricted(ev) || ev.yixueNotEntered;
+      const horizon = addDays(TODAY, P1_WINDOW_DAYS);
+      const northOrNat = ev.region === "北區" || ev.region === "全國";
+      if (confirmed && ev.regEnd < TODAY && !ev.hasSchedule && !skip) {
+        const dd = daysBetween(TODAY, ev.matchStart);
+        return { p: 0, reason: `報名已截止${ev.regClosedEarly ? "（額滿提前截止）" : ""}・尚無賽程表 → 盯賽程表/抽籤公告${ev.drawDate ? `（抽籤 ${/^\d{4}-\d{2}-\d{2}$/.test(ev.drawDate) ? ev.drawDate.slice(5) : ev.drawDate.replace(/^\d{4}-/, "")}）` : ""}，解鎖義學名單${dd >= 0 ? `・距開賽 ${dd} 天` : "・比賽進行中"}` };
+      }
+      if (northOrNat && !confirmed && (ev.matchStart <= horizon || (ev.regStart && ev.regStart <= horizon))) {
+        return { p: 1, reason: "⏳ 報名待定 → 查最新簡章/報名時間（官網、FB、各報名平台）" };
+      }
+      if (northOrNat && st === "報名中") {
+        return { p: 1, reason: `報名中（迄 ${ev.regEnd.slice(5)}）→ 核對報名網即時截標／是否額滿提前截止` };
+      }
+      if (northOrNat && st === "即將開放" && ev.regStart <= horizon) {
+        return { p: 1, reason: `即將開放報名（${ev.regStart.slice(5)} 起）→ 確認報名連結與名額` };
+      }
+      let reason = "中遠期／其他分區 → 例行確認檔期與簡章";
+      if (!confirmed) reason = "⏳ 報名待定 → 例行查簡章（中遠期或其他分區）";
+      else if (st === "報名中") reason = `報名中（迄 ${ev.regEnd.slice(5)}）→ 抽查截標狀態`;
+      else if (ev.hasSchedule) reason = "已有賽程表 → 確認義學名單已補登";
+      else if (skip) reason = "非跨縣市／未報名 → 僅需確認無異動";
+      return { p: 2, reason };
+    }
+
+    function render() {
+      document.querySelectorAll(".sort-btn").forEach(b => b.classList.toggle("active", b.dataset.sort === sortMode));
+      const rows = DATA.events.map(ev => ({ ev, c: classify(ev) })).filter(x => x.c);
+      const byTime = (a, b) => a.ev.matchStart.localeCompare(b.ev.matchStart) || a.ev.id.localeCompare(b.ev.id);
+      const byPri = (a, b) => (a.c.p - b.c.p) || byTime(a, b);
+      const isChk = x => Boolean(checks.ids[x.ev.id]);
+      if (sortMode === "time") rows.sort(byTime);
+      else if (sortMode === "unchecked") rows.sort((a, b) => (isChk(a) - isChk(b)) || byPri(a, b));
+      else rows.sort(byPri);
+
+      const done = rows.filter(isChk).length;
+      document.getElementById("progressTxt").textContent = `${done}/${rows.length}`;
+      document.getElementById("progressBar").style.width = rows.length ? `${Math.round(done / rows.length * 100)}%` : "0%";
+      const cnt = [0, 1, 2].map(p => rows.filter(x => x.c.p === p).length);
+      const left = [0, 1, 2].map(p => rows.filter(x => x.c.p === p && !isChk(x)).length);
+      document.getElementById("countChips").innerHTML =
+        `<span class="tag p0">P0 待出賽程 ${cnt[0]}（未查 ${left[0]}）</span>
+         <span class="tag p1">P1 北區/全國待查 ${cnt[1]}（未查 ${left[1]}）</span>
+         <span class="tag p2">P2 其他 ${cnt[2]}（未查 ${left[2]}）</span>`;
+
+      document.getElementById("list").innerHTML = rows.length ? rows.map(({ ev, c }) => {
+        const chk = Boolean(checks.ids[ev.id]);
+        const st = status(ev);
+        const fbQ = encodeURIComponent(`${shortTitle(ev)} 羽球`);
+        return `
+          <div class="item ${chk ? "checked" : ""}">
+            <span class="tag p${c.p}">P${c.p}</span>
+            <div>
+              <div><span class="ttl">${esc(shortTitle(ev))}</span>
+                <span class="tag reg">${esc(ev.region)}</span>
+                <span class="meta">${esc(st)}</span></div>
+              <div class="meta mono">賽 ${shortRange(ev.matchStart, ev.matchEnd)}${isRegConfirmed(ev) ? ` · 報 ${shortRange(ev.regStart, ev.regEnd)}` : " · 報名待定"} · ${esc(String(ev.venue || "").split("・")[0])}</div>
+              <div class="reason">${esc(c.reason)}</div>
+            </div>
+            <div class="row-flex acts">
+              ${ev.url ? `<a class="btn btn-xs" href="${esc(ev.url)}" target="_blank" rel="noopener">🔗 官網/報名</a>` : ""}
+              ${ev.docUrl ? `<a class="btn btn-xs" href="${esc(ev.docUrl)}" target="_blank" rel="noopener">📄 規程</a>` : ""}
+              ${ev.scheduleUrl ? `<a class="btn btn-xs" href="${esc(ev.scheduleUrl)}" target="_blank" rel="noopener">📋 賽程</a>` : ""}
+              <a class="btn btn-xs" href="https://www.facebook.com/search/top/?q=${fbQ}" target="_blank" rel="noopener">📘 FB 搜尋</a>
+              <label class="chk"><input type="checkbox" data-id="${esc(ev.id)}" ${chk ? "checked" : ""} /> ✓ 本週已檢查</label>
+            </div>
+          </div>`;
+      }).join("") : `<div class="meta">目前無需巡檢之賽事。</div>`;
+    }
+
+    document.getElementById("list").addEventListener("change", e => {
+      const id = e.target.dataset && e.target.dataset.id;
+      if (!id) return;
+      if (e.target.checked) checks.ids[id] = TODAY; else delete checks.ids[id];
+      saveChecks();
+      render();
+    });
+    document.querySelectorAll(".sort-btn").forEach(b => b.addEventListener("click", () => { sortMode = b.dataset.sort; render(); }));
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("確定清除本週所有「✓ 已檢查」紀錄？")) return;
+      checks = { week: WEEK, ids: {} };
+      saveChecks();
+      render();
+    });
+
+    loadEventData().then(d => { DATA = d; render(); }).catch(err => {
+      document.getElementById("list").innerHTML = `<div class="err">⚠️ 無法讀取 index.html 賽事資料（${esc(err.message)}）。若以 file:// 直接開啟，瀏覽器會封鎖讀取，請改用 GitHub Pages 網址：
+        <a href="https://moonwind1985-annita-emma.github.io/tw-badminton-tracker/check.html">check.html</a></div>`;
+    });
+  </script>
+</body>
+</html>
