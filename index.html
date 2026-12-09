@@ -247,6 +247,20 @@
       justify-content: flex-start;
       gap: 7px;
     }
+    .filter-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-top-search { flex: 1 1 220px; min-width: 0; }
+    .filter-top-hint { display: flex; }
+    .btn-more { min-height: 38px; font-weight: 600; }
+    .btn-more[aria-expanded="true"] { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-text); }
+    .filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; }
+    html.dark .filter-count { color: #202124; }
+    .more-filters { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border-light); }
+    .more-filters.hidden { display: none; }
+    .more-menu { position: relative; }
+    .more-menu > summary { list-style: none; cursor: pointer; }
+    .more-menu > summary::-webkit-details-marker { display: none; }
+    .more-menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; display: flex; flex-direction: column; gap: 4px; padding: 6px; min-width: 140px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+    .more-menu-pop .btn { justify-content: flex-start; }
     .filter-divider {
       height: 1px;
       background: var(--border-light);
@@ -929,9 +943,14 @@
       <span class="tag tag-muted mono" title="基準日 (依臺灣時間自動更新)">📅 <span id="refDateDisplay">2026-11-22</span></span>
       <a id="lnkCheckPage" href="check.html" class="btn btn-xs" title="每週巡檢專頁：依優先級排列待查賽事">🔍 每週巡檢</a>
       <button id="btnKidsModal" type="button" class="btn btn-xs" title="自訂我家小孩標籤與同步連結（僅存於本機瀏覽器）">👨‍👩‍👧 我家小孩</button>
-      <button id="btnCrawlerModal" type="button" class="btn btn-xs">📡 來源狀態</button>
-      <button id="btnExportCsv" type="button" class="btn btn-xs">📥 CSV</button>
-      <a href="#commentSection" class="btn btn-xs">💬 回報</a>
+      <details class="more-menu">
+        <summary class="btn btn-xs" title="更多功能">⋯ 更多</summary>
+        <div class="more-menu-pop">
+          <button id="btnCrawlerModal" type="button" class="btn btn-xs">📡 來源狀態</button>
+          <button id="btnExportCsv" type="button" class="btn btn-xs">📥 匯出 CSV</button>
+          <a href="#commentSection" class="btn btn-xs">💬 回報情報</a>
+        </div>
+      </details>
       <button id="btnThemeToggle" type="button" class="btn btn-xs" title="深淺色切換">🌓</button>
     </div>
   </header>
@@ -939,17 +958,23 @@
   <main class="workspace">
     <!-- Checkbox & Button Filter Matrix (全項目統一靠左對齊) -->
     <section class="panel filter-panel" aria-label="篩選與排序表單">
-      <div class="filter-row">
-        <span class="group-label">期間</span>
-        <div class="filter-controls">
-          <div class="seg-group" role="group" aria-label="排程期間版本切換">
-            <button type="button" data-horizon="3m" class="seg-btn horizon-btn active">📅 未來 3 個月</button>
-            <button type="button" data-horizon="8m" class="seg-btn horizon-btn">🗓️ 未來 8 個月</button>
-          </div>
-          <span id="horizonRuleHint" class="tag tag-muted" style="font-size:12px;">已隱藏未定報名場次</span>
+      <div class="filter-top">
+        <div class="seg-group" role="group" aria-label="排程期間版本切換">
+          <button type="button" data-horizon="3m" class="seg-btn horizon-btn active">📅 未來 3 個月</button>
+          <button type="button" data-horizon="8m" class="seg-btn horizon-btn">🗓️ 未來 8 個月</button>
         </div>
+        <div class="search-wrap filter-top-search">
+          <div style="position:relative;display:inline-flex;align-items:center;flex:1;">
+            <input id="searchInput" type="text" class="search-input" placeholder="🔍 搜尋賽事 / 選手 / 場館" />
+            <button id="btnClearSearch" type="button" class="search-clear" title="清除">✕</button>
+          </div>
+        </div>
+        <button id="btnMoreFilters" type="button" class="btn btn-more" aria-expanded="false" aria-controls="moreFilters">⚙ 更多篩選 <span id="activeFilterCount" class="filter-count hidden">0</span> <span id="moreFiltersArrow">▾</span></button>
+        <button id="btnClearFilters" type="button" class="btn btn-xs hidden">✕ 重設篩選</button>
       </div>
+      <div class="filter-top-hint"><span id="horizonRuleHint" class="tag tag-muted" style="font-size:12px;">已隱藏未定報名場次</span></div>
 
+      <div id="moreFilters" class="more-filters hidden">
       <div class="filter-row">
         <span class="group-label">區域</span>
         <div class="filter-controls">
@@ -1045,17 +1070,6 @@
         </div>
       </div>
 
-      <div class="filter-row">
-        <span class="group-label">搜尋</span>
-        <div class="filter-controls">
-          <div class="search-wrap">
-            <div style="position:relative;display:inline-flex;align-items:center;flex:1;">
-              <input id="searchInput" type="text" class="search-input" placeholder="🔍 關鍵字 / 選手 / 場館" />
-              <button id="btnClearSearch" type="button" class="search-clear" title="清除">✕</button>
-            </div>
-            <button id="btnClearFilters" type="button" class="btn btn-xs hidden">✕ 重設篩選</button>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -4352,6 +4366,12 @@
         !(selectedRegions.size === 1 && selectedRegions.has("北區"))
       );
       document.getElementById("btnClearFilters").classList.toggle("hidden", !hasCustomFilters);
+      const activeFilterN = [onlyReg, onlyUrgent, onlyFav, hideRestricted, onlyKids, onlyUnpaid].filter(Boolean).length +
+        selectedStatuses.size + selectedTypes.size + (!(selectedRegions.size === 1 && selectedRegions.has("北區")) ? 1 : 0) +
+        (currentSortMode !== "time" ? 1 : 0) + (!showGantt || !showTable ? 1 : 0);
+      const afc = document.getElementById("activeFilterCount");
+      afc.textContent = activeFilterN;
+      afc.classList.toggle("hidden", activeFilterN === 0);
 
       // Filter Logic (全國固定必選)
       const filtered = scopedEvents.filter(ev => {
@@ -4632,6 +4652,20 @@
     });
     document.getElementById("btnClearFilters").addEventListener("click", resetAllFilters);
 
+    // 篩選區收折（預設收起，只留期間切換與搜尋；記憶於本機）
+    const FILTERS_OPEN_KEY = "tw_badminton_filters_open";
+    function setMoreFiltersOpen(open) {
+      document.getElementById("moreFilters").classList.toggle("hidden", !open);
+      const btn = document.getElementById("btnMoreFilters");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.getElementById("moreFiltersArrow").textContent = open ? "▴" : "▾";
+      localStorage.setItem(FILTERS_OPEN_KEY, open ? "1" : "0");
+    }
+    setMoreFiltersOpen(localStorage.getItem(FILTERS_OPEN_KEY) === "1");
+    document.getElementById("btnMoreFilters").addEventListener("click", () => {
+      setMoreFiltersOpen(document.getElementById("moreFilters").classList.contains("hidden"));
+    });
+
     // 方案1：我家小孩 Modal / 同步連結 / 匯入
     ["btnKidsModal", "btnKidsManage2"].forEach(id => {
       document.getElementById(id).addEventListener("click", openKidsModal);
@@ -4673,6 +4707,12 @@
       closeKidsModal();
     });
     window.addEventListener("hashchange", checkKidsHashImport);
+    document.querySelectorAll(".more-menu-pop .btn").forEach(el => el.addEventListener("click", () => {
+      el.closest("details").removeAttribute("open");
+    }));
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll(".more-menu[open]").forEach(d => { if (!d.contains(e.target)) d.removeAttribute("open"); });
+    });
 
     // Compact Feedback Notes
     const INITIAL_COMMENTS = [
