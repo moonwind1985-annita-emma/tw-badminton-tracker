@@ -261,6 +261,24 @@
     .more-menu > summary::-webkit-details-marker { display: none; }
     .more-menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; display: flex; flex-direction: column; gap: 4px; padding: 6px; min-width: 140px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
     .more-menu-pop .btn { justify-content: flex-start; }
+    .more-menu-pop { min-width: 170px; }
+    .more-menu-date { font-size: 12px; color: var(--text-sec); padding: 4px 6px 6px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+    .appbar { flex-wrap: nowrap; }
+    .appbar .more-menu > summary { font-size: 18px; min-width: 40px; justify-content: center; }
+    .kpi-strip { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .kpi-strip::-webkit-scrollbar { display: none; }
+    .kpi-strip .stat-chip { flex-shrink: 0; }
+    .horizon-seg { flex-wrap: nowrap; flex-shrink: 0; }
+    .horizon-seg .seg-btn { padding: 0 12px; white-space: nowrap; }
+    @media (max-width: 768px) {
+      .filter-panel { padding: 8px; gap: 7px; }
+      .filter-top { flex-wrap: nowrap; gap: 6px; }
+      .filter-top-search { flex: 1 1 auto; }
+      .filter-top .search-input { padding-left: 10px; }
+      .horizon-seg .seg-btn { padding: 0 9px; font-size: 13.5px; }
+      .btn-more, #btnClearFilters { padding: 0 10px; min-width: 42px; justify-content: center; flex-shrink: 0; }
+      .btn-more-txt { display: none; }
+    }
     .filter-divider {
       height: 1px;
       background: var(--border-light);
@@ -973,13 +991,8 @@
       .view-nav-btn { flex-direction: column; gap: 2px; font-size: 11.5px; min-height: 54px; position: relative; }
       .view-nav-btn .vn-ico { font-size: 21px; }
       .view-nav-btn .vn-badge { position: absolute; top: 4px; right: calc(50% - 22px); }
-      .go-link, #btnKidsModal { display: none; }
       .appbar { padding: 6px 10px; }
-      .appbar-left { width: 100%; flex-wrap: nowrap; overflow: hidden; }
-      .kpi-strip { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
-      .kpi-strip::-webkit-scrollbar { display: none; }
-      .kpi-strip .stat-chip { flex-shrink: 0; }
-      h1.app-title { white-space: nowrap; }
+      h1.app-title { white-space: nowrap; font-size: 16px; }
     }
 
     .card-list { display: flex; flex-direction: column; gap: 10px; }
@@ -1092,26 +1105,24 @@
   </style>
 </head>
 <body>
-  <!-- Compact Google Internal Appbar -->
+  <!-- Compact Appbar（v3.2 精簡：標題＋單一「⋯」選單） -->
   <header class="appbar">
     <div class="appbar-left">
-      <span class="go-link mono">go/tw-badminton</span>
-      <h1 class="app-title">國小羽球賽事追蹤</h1>
-      <div id="kpiStrip" class="kpi-strip" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+      <h1 class="app-title">🏸 國小羽球賽事</h1>
     </div>
     <div class="appbar-right">
-      <span class="tag tag-muted mono" title="基準日 (依臺灣時間自動更新)">📅 <span id="refDateDisplay">2026-11-22</span></span>
-      <a id="lnkCheckPage" href="check.html" class="btn btn-xs" title="每週巡檢專頁：依優先級排列待查賽事">🔍 每週巡檢</a>
-      <button id="btnKidsModal" type="button" class="btn btn-xs" title="自訂我家小孩標籤與同步連結（僅存於本機瀏覽器）">👨‍👩‍👧 我家小孩</button>
       <details class="more-menu">
-        <summary class="btn btn-xs" title="更多功能">⋯ 更多</summary>
+        <summary class="btn btn-xs" title="更多功能">⋯</summary>
         <div class="more-menu-pop">
+          <span class="more-menu-date mono" title="基準日 (依臺灣時間自動更新)">📅 今天 <span id="refDateDisplay">2026-11-22</span></span>
+          <button id="btnKidsModal" type="button" class="btn btn-xs" title="自訂我家小孩標籤與同步連結（僅存於本機瀏覽器）">👨‍👩‍👧 我家小孩設定</button>
+          <a id="lnkCheckPage" href="check.html" class="btn btn-xs" title="每週巡檢專頁：依優先級排列待查賽事">🔍 每週巡檢</a>
           <button id="btnCrawlerModal" type="button" class="btn btn-xs">📡 來源狀態</button>
           <button id="btnExportCsv" type="button" class="btn btn-xs">📥 匯出 CSV</button>
           <a href="#commentSection" class="btn btn-xs">💬 回報情報</a>
+          <button id="btnThemeToggle" type="button" class="btn btn-xs" title="深淺色切換">🌓 深色／淺色</button>
         </div>
       </details>
-      <button id="btnThemeToggle" type="button" class="btn btn-xs" title="深淺色切換">🌓</button>
     </div>
   </header>
 
@@ -1126,22 +1137,24 @@
     <!-- Checkbox & Button Filter Matrix (全項目統一靠左對齊) -->
     <section class="panel filter-panel" aria-label="篩選與排序表單">
       <div class="filter-top">
-        <div class="seg-group" role="group" aria-label="排程期間版本切換">
-          <button type="button" data-horizon="3m" class="seg-btn horizon-btn active">📅 未來 3 個月</button>
-          <button type="button" data-horizon="8m" class="seg-btn horizon-btn">🗓️ 未來 8 個月</button>
+        <div class="seg-group horizon-seg" role="group" aria-label="排程期間版本切換">
+          <button type="button" data-horizon="3m" class="seg-btn horizon-btn active" title="未來 3 個月">3個月</button>
+          <button type="button" data-horizon="8m" class="seg-btn horizon-btn" title="未來 8 個月">8個月</button>
         </div>
         <div class="search-wrap filter-top-search">
           <div style="position:relative;display:inline-flex;align-items:center;flex:1;">
-            <input id="searchInput" type="text" class="search-input" placeholder="🔍 搜尋賽事 / 選手 / 場館" />
+            <input id="searchInput" type="text" class="search-input" placeholder="🔍 搜尋賽事／地點" />
             <button id="btnClearSearch" type="button" class="search-clear" title="清除">✕</button>
           </div>
         </div>
-        <button id="btnMoreFilters" type="button" class="btn btn-more" aria-expanded="false" aria-controls="moreFilters">⚙ 更多篩選 <span id="activeFilterCount" class="filter-count hidden">0</span> <span id="moreFiltersArrow">▾</span></button>
-        <button id="btnClearFilters" type="button" class="btn btn-xs hidden">✕ 重設篩選</button>
+        <button id="btnMoreFilters" type="button" class="btn btn-more" aria-expanded="false" aria-controls="moreFilters" title="更多篩選">⚙<span class="btn-more-txt"> 篩選</span> <span id="activeFilterCount" class="filter-count hidden">0</span><span id="moreFiltersArrow" class="btn-more-txt">▾</span></button>
+        <button id="btnClearFilters" type="button" class="btn btn-xs hidden" title="重設篩選">✕<span class="btn-more-txt"> 重設</span></button>
       </div>
-      <div class="filter-top-hint"><span id="horizonRuleHint" class="tag tag-muted" style="font-size:12px;">已隱藏未定報名場次</span></div>
+      <!-- 快速篩選晶片（原頂部 KPI，單列可橫向捲動） -->
+      <div id="kpiStrip" class="kpi-strip"></div>
 
       <div id="moreFilters" class="more-filters hidden">
+      <div class="filter-top-hint"><span id="horizonRuleHint" class="tag tag-muted" style="font-size:12px;">已隱藏未定報名場次</span></div>
       <div class="filter-row">
         <span class="group-label">區域</span>
         <div class="filter-controls">
