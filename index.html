@@ -928,6 +928,166 @@
     .stat-chip.warn { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); font-weight: 700; }
     .modal-card.wide { width: min(560px, 94vw); max-height: 88vh; overflow-y: auto; }
 
+    /* ===== v3.1 親民圖文介面：檢視切換導覽列 / 卡片 / 月曆 / 我家 ===== */
+    .view-nav {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+    .view-nav-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-sec);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    .view-nav-btn .vn-ico { font-size: 18px; line-height: 1; }
+    .view-nav-btn:hover { background: var(--bg-hover); }
+    .view-nav-btn.active { background: var(--blue-bg); color: var(--blue-text); }
+    .view-nav-btn .vn-badge {
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+      background: var(--red); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+      .view-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        border-radius: 0; border-width: 1px 0 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+      }
+      .view-nav-btn { flex-direction: column; gap: 2px; font-size: 11.5px; min-height: 54px; position: relative; }
+      .view-nav-btn .vn-ico { font-size: 21px; }
+      .view-nav-btn .vn-badge { position: absolute; top: 4px; right: calc(50% - 22px); }
+      .go-link, #btnKidsModal { display: none; }
+      .appbar { padding: 6px 10px; }
+      .appbar-left { width: 100%; flex-wrap: nowrap; overflow: hidden; }
+      .kpi-strip { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+      .kpi-strip::-webkit-scrollbar { display: none; }
+      .kpi-strip .stat-chip { flex-shrink: 0; }
+      h1.app-title { white-space: nowrap; }
+    }
+
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .card-group-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 4px 0; font-weight: 700; font-size: 14px; color: var(--text-sec);
+    }
+    .card-group-head.clickable { cursor: pointer; user-select: none; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+    @media (max-width: 768px) { .card-grid { grid-template-columns: 1fr; } }
+    .ev-card {
+      display: flex; gap: 12px; padding: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-sm); cursor: pointer; transition: box-shadow .15s, transform .15s;
+      min-width: 0;
+    }
+    .ev-card:hover { box-shadow: 0 3px 12px rgba(60,64,67,0.16); transform: translateY(-1px); }
+    .ev-card.done { opacity: .72; }
+    .date-tile {
+      flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: 12px; padding: 6px 2px; text-align: center; line-height: 1.15;
+      background: var(--bg-subtle); color: var(--text-sec);
+    }
+    .date-tile .dt-m { font-size: 12px; font-weight: 600; }
+    .date-tile .dt-d { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .date-tile .dt-d.sm { font-size: 19px; }
+    .date-tile .dt-w { font-size: 11.5px; font-weight: 600; }
+    .ev-card.c-open .date-tile { background: var(--green-bg); color: var(--green); }
+    .ev-card.c-urgent .date-tile { background: var(--red-bg); color: var(--red); }
+    .ev-card.c-soon .date-tile { background: var(--blue-bg); color: var(--blue-text); }
+    .ev-card.c-wait .date-tile { background: var(--amber-bg); color: var(--amber); }
+    .ev-card.c-live .date-tile { background: var(--red); color: #fff; }
+    .ev-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .ev-title-row { display: flex; align-items: flex-start; gap: 6px; }
+    .ev-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .ev-subtitle { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-venue { font-size: 13px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-card .star-btn { font-size: 20px; min-width: 32px; min-height: 32px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+      padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--bg-subtle); color: var(--text-sec);
+    }
+    .pill-open { background: var(--green-bg); color: var(--green); }
+    .pill-urgent { background: var(--red-bg); color: var(--red); }
+    .pill-soon { background: var(--blue-bg); color: var(--blue-text); }
+    .pill-wait { background: var(--amber-bg); color: var(--amber); }
+    .pill-live { background: var(--red); color: #fff; }
+    .reg-progress { height: 6px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+    .reg-progress > span { display: block; height: 100%; border-radius: 3px; background: var(--green); }
+    .reg-progress.urgent > span { background: var(--red); }
+    .reg-progress-txt { font-size: 11.5px; color: var(--text-muted); margin-top: -2px; }
+    .ev-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .empty-state {
+      padding: 28px 16px; text-align: center; color: var(--text-sec);
+      background: var(--bg-surface); border: 1px dashed var(--border); border-radius: 14px;
+    }
+    .empty-state .es-ico { font-size: 40px; display: block; margin-bottom: 6px; }
+
+    .cal-panel { padding: 10px; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .cal-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 2px 0; }
+    .cal-dow.we { color: var(--red); }
+    .cal-cell {
+      min-height: 92px; border: 1px solid var(--border-light); border-radius: 8px; padding: 3px;
+      background: var(--bg-surface); cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .cal-cell.out { background: var(--bg-subtle); opacity: .45; }
+    .cal-cell.today { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+    .cal-cell.sel { background: var(--blue-bg); border-color: var(--blue); }
+    .cal-dnum { font-size: 12px; font-weight: 700; color: var(--text-sec); }
+    .cal-cell.today .cal-dnum { color: var(--red); }
+    .cal-chip {
+      display: block; font-size: 11px; font-weight: 600; line-height: 1.35; padding: 0 4px; border-radius: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: var(--amber-bg); color: var(--amber);
+    }
+    .cal-chip.c-open { background: var(--green-bg); color: var(--green); }
+    .cal-chip.c-soon { background: var(--blue-bg); color: var(--blue-text); }
+    .cal-chip.c-live { background: var(--red); color: #fff; }
+    .cal-chip.c-done { background: var(--bg-subtle); color: var(--text-muted); }
+    .cal-chip.c-tbd { background: var(--bg-subtle); color: var(--text-sec); }
+    .cal-chip.dl { background: transparent; color: var(--red); border: 1px dashed var(--red); }
+    .cal-more { font-size: 10.5px; color: var(--text-muted); padding-left: 3px; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-sec); }
+    .cal-agenda-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; font-weight: 700; }
+    .dl-list { display: flex; flex-direction: column; gap: 4px; }
+    .dl-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      background: var(--red-bg); color: var(--red); font-weight: 600; font-size: 13.5px;
+    }
+    @media (max-width: 768px) {
+      .cal-panel { padding: 8px 4px; }
+      .cal-cell { min-height: 54px; padding: 2px; align-items: center; }
+      .cal-chip { width: 8px; height: 8px; padding: 0; border-radius: 50%; font-size: 0; display: inline-block; }
+      .cal-grid .cal-chip { background: var(--amber); }
+      .cal-grid .cal-chip.c-open { background: var(--green); }
+      .cal-grid .cal-chip.c-soon { background: var(--blue); }
+      .cal-grid .cal-chip.c-live { background: var(--red); }
+      .cal-grid .cal-chip.c-done, .cal-grid .cal-chip.c-tbd { background: var(--text-muted); }
+      .cal-grid .cal-chip.dl { background: transparent; }
+      .cal-chip.dl { width: 8px; height: 8px; border-width: 2px; border-style: solid; }
+      .cal-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+      .cal-more { font-size: 10px; padding: 0; }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -937,7 +1097,7 @@
     <div class="appbar-left">
       <span class="go-link mono">go/tw-badminton</span>
       <h1 class="app-title">國小羽球賽事追蹤</h1>
-      <div id="kpiStrip" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+      <div id="kpiStrip" class="kpi-strip" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
     </div>
     <div class="appbar-right">
       <span class="tag tag-muted mono" title="基準日 (依臺灣時間自動更新)">📅 <span id="refDateDisplay">2026-11-22</span></span>
@@ -956,6 +1116,13 @@
   </header>
 
   <main class="workspace">
+    <!-- v3.1 檢視切換：手機為底部導覽列、桌機為頂部分頁 -->
+    <nav id="viewNav" class="view-nav" aria-label="檢視切換">
+      <button type="button" class="view-nav-btn" data-view="cards" onclick="setView('cards')"><span class="vn-ico">🏸</span><span>賽事</span></button>
+      <button type="button" class="view-nav-btn" data-view="calendar" onclick="setView('calendar')"><span class="vn-ico">📅</span><span>月曆</span></button>
+      <button type="button" class="view-nav-btn" data-view="kids" onclick="setView('kids')"><span class="vn-ico">👨‍👩‍👧</span><span>我家</span><span id="navKidsBadge" class="vn-badge hidden">0</span></button>
+      <button type="button" class="view-nav-btn" data-view="gantt" onclick="setView('gantt')"><span class="vn-ico">📊</span><span>排程表</span></button>
+    </nav>
     <!-- Checkbox & Button Filter Matrix (全項目統一靠左對齊) -->
     <section class="panel filter-panel" aria-label="篩選與排序表單">
       <div class="filter-top">
@@ -1072,6 +1239,11 @@
 
       </div>
     </section>
+
+    <!-- v3.1 卡片檢視 / 月曆檢視 / 我家小孩 -->
+    <section id="cardSection" class="card-list hidden" aria-label="賽事卡片"></section>
+    <section id="calSection" class="hidden" aria-label="賽事月曆"></section>
+    <section id="kidsSection" class="card-list hidden" aria-label="我家小孩賽事"></section>
 
     <!-- Schedule Gantt Panel (預設未來 3 個月並隱藏未定報名場次；可一鍵切換 3 個月 / 8 個月) -->
     <section id="ganttSection" class="panel">
@@ -3044,6 +3216,12 @@
     // Default for Gantt chart: active/upcoming uncollapsed, finished tournaments collapsed by default
     let isGanttDoneOpen = false;
     let ganttDoneClosedDuringSearch = false;
+    // v3.1 檢視模式：'cards'（預設，親民卡片）| 'calendar' | 'kids' | 'gantt'（進階排程表＋細節清單）
+    const VIEW_KEY = "tw_badminton_view_v1";
+    let currentView = ["cards", "calendar", "kids", "gantt"].includes(localStorage.getItem(VIEW_KEY))
+      ? localStorage.getItem(VIEW_KEY) : "cards";
+    let calMonth = null;   // 'YYYY-MM'
+    let calSelDay = null;  // 'YYYY-MM-DD'
     // Default for below tournament list: ONLY expand registered tournaments in progress or upcoming; collapse all others!
     let openSections = new Set(["kids_active", "reg_active"]);
     let manualClosedDuringFilter = new Set();
@@ -4269,8 +4447,18 @@
       const showGantt = document.getElementById("chkShowGantt").checked;
       const showTable = document.getElementById("chkShowTable").checked;
 
-      document.getElementById("ganttSection").classList.toggle("hidden", !showGantt);
-      document.getElementById("tableSection").classList.toggle("hidden", !showTable);
+      // v3.1 檢視切換：卡片 / 月曆 / 我家 / 排程表（排程表檢視才顯示 Gantt＋細節清單）
+      const isGanttView = currentView === "gantt";
+      document.getElementById("ganttSection").classList.toggle("hidden", !(isGanttView && showGantt));
+      document.getElementById("tableSection").classList.toggle("hidden", !(isGanttView && showTable));
+      document.getElementById("cardSection").classList.toggle("hidden", currentView !== "cards");
+      document.getElementById("calSection").classList.toggle("hidden", currentView !== "calendar");
+      document.getElementById("kidsSection").classList.toggle("hidden", currentView !== "kids");
+      document.querySelector(".filter-panel").classList.toggle("hidden", currentView === "kids");
+      document.getElementById("commentSection").classList.toggle("hidden", currentView === "kids");
+      document.querySelectorAll(".view-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === currentView);
+      });
 
       // Sync Horizon Switch Buttons & Pending Status Filter Visibility
       document.querySelectorAll(".horizon-btn").forEach(btn => {
@@ -4339,6 +4527,9 @@
         .reduce((acc, e) => acc + getEventKidEntries(e).filter(x => x.st === "u").length, 0);
       const conflictCount = events.filter(e => computeStatus(e) !== "已結束" && getEventConflicts(e).length > 0).length;
       document.getElementById("kidsEventCount").textContent = kidsEventCount;
+      const navKidsBadge = document.getElementById("navKidsBadge");
+      navKidsBadge.textContent = unpaidCount + conflictCount;
+      navKidsBadge.classList.toggle("hidden", unpaidCount + conflictCount === 0);
       const unpaidBadge = document.getElementById("unpaidCountBadge");
       unpaidBadge.textContent = unpaidCount;
       unpaidBadge.style.color = unpaidCount > 0 ? "var(--red)" : "";
@@ -4374,7 +4565,7 @@
       afc.classList.toggle("hidden", activeFilterN === 0);
 
       // Filter Logic (全國固定必選)
-      const filtered = scopedEvents.filter(ev => {
+      const passesFilters = ev => {
         const st = computeStatus(ev);
         const info = getEffectiveScheduleInfo(ev);
         if (ev.region !== "全國" && !selectedRegions.has(ev.region) && !hasKidEntry(ev)) return false;
@@ -4394,7 +4585,10 @@
           if (!hay.includes(q)) return false;
         }
         return true;
-      });
+      };
+      const filtered = scopedEvents.filter(passesFilters);
+      // 月曆檢視：套用相同篩選，但不受 3/8 個月期間限制（可自由翻月）
+      const calendarEvents = events.filter(passesFilters);
 
       const activeEvents = filtered.filter(ev => computeStatus(ev) !== "已結束");
       const completedEvents = filtered.filter(ev => computeStatus(ev) === "已結束");
@@ -4422,6 +4616,7 @@
         document.getElementById("tableCountInfo").textContent = "(0 場)";
         document.getElementById("ganttContainer").innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-muted);">無符合條件賽事${currentHorizon === "3m" && hiddenInSelectedRegions > 0 ? `（未來3個月另有 ${hiddenInSelectedRegions} 場未定報名賽事已隱藏，可切換至「未來 8 個月」檢視）` : ""}</div>`;
         document.getElementById("tableBody").innerHTML = `<tr><td colspan="10" style="padding:24px;text-align:center;color:var(--text-muted);">無符合條件賽事</td></tr>`;
+        renderAltViews([], [], false, calendarEvents, hiddenInSelectedRegions);
         return;
       }
 
@@ -4545,6 +4740,252 @@
           ${bodyRows}
         `;
       }).join("");
+
+      renderAltViews(nonEmptyGanttGroups, sortedDone, ganttDoneOpen, calendarEvents, hiddenInSelectedRegions);
+    }
+
+    // ===== v3.1 親民圖文介面：卡片 / 月曆 / 我家小孩 =====
+    function setView(v) {
+      if (!["cards", "calendar", "kids", "gantt"].includes(v)) return;
+      const changed = currentView !== v;
+      currentView = v;
+      localStorage.setItem(VIEW_KEY, v);
+      renderAll();
+      if (changed) window.scrollTo({ top: 0 });
+    }
+
+    function renderAltViews(groups, sortedDone, doneOpen, calendarEvents, hiddenCount) {
+      if (currentView === "cards") renderCardView(groups, sortedDone, doneOpen, hiddenCount);
+      else if (currentView === "calendar") renderCalendarView(calendarEvents);
+      else if (currentView === "kids") renderKidsView();
+    }
+
+    function dateTileHtml(s, e) {
+      e = e || s;
+      const sm = +s.slice(5, 7), sd = +s.slice(8, 10), em = +e.slice(5, 7), ed = +e.slice(8, 10);
+      let day = String(sd), small = false, sub = `週${weekdayOf(s)}`;
+      if (s !== e) {
+        if (sm === em) { day = `${sd}-${ed}`; small = true; sub = `${weekdayOf(s)}–${weekdayOf(e)}`; }
+        else sub = `至${em}/${ed}`;
+      }
+      return `<div class="date-tile"><span class="dt-m">${sm}月</span><span class="dt-d ${small ? "sm" : ""}">${day}</span><span class="dt-w">${sub}</span></div>`;
+    }
+
+    function cardStatusInfo(ev) {
+      const st = computeStatus(ev);
+      if (st === "比賽中") return { cls: "c-live", pill: `<span class="pill pill-live">🔴 比賽進行中</span>`, extra: "" };
+      if (st === "報名中") {
+        const left = daysBetween(REF_TODAY, ev.regEnd);
+        const urgent = left <= 10;
+        const total = Math.max(1, daysBetween(ev.regStart, ev.regEnd));
+        const pct = Math.max(4, Math.min(100, Math.round(daysBetween(ev.regStart, REF_TODAY) / total * 100)));
+        const txt = left <= 0 ? "今天截止！" : `還剩 ${left} 天截止`;
+        return {
+          cls: urgent ? "c-urgent" : "c-open",
+          pill: `<span class="pill ${urgent ? "pill-urgent" : "pill-open"}">${urgent ? "🔥" : "🟢"} 報名中・${txt}</span>`,
+          extra: `<div class="reg-progress ${urgent ? "urgent" : ""}"><span style="width:${pct}%;"></span></div>
+                  <div class="reg-progress-txt">報名 ${inlineDateLabel(ev.regStart)} ～ ${inlineDateLabel(ev.regEnd)} 截止</div>`
+        };
+      }
+      if (st === "即將開放") {
+        const d = daysBetween(REF_TODAY, ev.regStart);
+        return { cls: "c-soon", pill: `<span class="pill pill-soon">🔔 ${d} 天後開放報名（${inlineDateLabel(ev.regStart)}）</span>`, extra: "" };
+      }
+      if (st === "報名待定") return { cls: "", pill: `<span class="pill">⏳ 報名日期待公告</span>`, extra: "" };
+      if (st === "待開賽") {
+        const d = daysBetween(REF_TODAY, ev.matchStart);
+        const when = d <= 1 ? "明天開打" : `${d} 天後開打`;
+        return { cls: "c-wait", pill: `<span class="pill pill-wait">${ev.regClosedEarly ? "⛔ 額滿截止" : "⏰ 報名已截止"}・${when}</span>`, extra: "" };
+      }
+      return { cls: "done", pill: `<span class="pill">🏁 已完賽</span>`, extra: "" };
+    }
+
+    function eventCardHtml(ev, interactiveKids = false) {
+      const info = cardStatusInfo(ev);
+      const isFav = favorites.includes(ev.id);
+      const regState = getRegistrationState(ev);
+      const title = shortTitle(ev);
+      const types = getEventTypes(ev).map(t => `<span class="tag tag-muted">${t}</span>`).join("");
+      const yixue = regState.isVerified ? yixueShortCell(ev) : (regState.isManual ? `<span class="tag tag-open">✅ 已報名</span>` : "");
+      const restricted = isRestrictedOtherCounty(ev) ? `<span class="tag tag-muted">${escapeHtml(shortEligibility(ev))}</span>` : "";
+      const kids = kidChipsHtml(ev, interactiveKids);
+      return `
+        <div class="ev-card ${info.cls} ${computeStatus(ev) === "已結束" ? "done" : ""}" onclick="openDetailDrawer('${ev.id}', 'all')">
+          ${dateTileHtml(ev.matchStart, ev.matchEnd)}
+          <div class="ev-main">
+            <div class="ev-title-row">
+              <div style="flex:1;min-width:0;">
+                <div class="ev-title">${escapeHtml(title)}</div>
+                ${ev.title && ev.title !== title ? `<div class="ev-subtitle" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</div>` : ""}
+              </div>
+              <button type="button" class="star-btn ${isFav ? "on" : ""}" onclick="toggleFav('${ev.id}', event)" title="關注">${isFav ? "★" : "☆"}</button>
+            </div>
+            <div class="ev-venue">📍 ${escapeHtml(shortVenue(ev.venue) || "地點待公告")}</div>
+            ${info.pill}
+            ${info.extra}
+            <div class="ev-tags">${regionTag(ev.region)}${types}${yixue}${restricted}${conflictTagHtml(ev, false)}${kids}</div>
+          </div>
+        </div>`;
+    }
+
+    function emptyStateHtml(icon, msg, actions = "") {
+      return `<div class="empty-state"><span class="es-ico">${icon}</span><div>${msg}</div>${actions ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">${actions}</div>` : ""}</div>`;
+    }
+
+    function renderCardView(groups, sortedDone, doneOpen, hiddenCount) {
+      const el = document.getElementById("cardSection");
+      if (!groups.length && !sortedDone.length) {
+        const more = currentHorizon === "3m" && hiddenCount > 0
+          ? `<button type="button" class="btn" onclick="setHorizon('8m')">🗓️ 看未來 8 個月（另有 ${hiddenCount} 場）</button>` : "";
+        el.innerHTML = emptyStateHtml("🔍", "沒有符合條件的賽事", `${more}<button type="button" class="btn" onclick="resetAllFilters()">✕ 重設篩選</button>`);
+        return;
+      }
+      const groupHtml = groups.map(g => `
+        <div class="card-group-head"><span>${g.label}</span><span class="mono" style="font-size:12px;">${g.items.length} 場</span></div>
+        <div class="card-grid">${g.items.map(ev => eventCardHtml(ev)).join("")}</div>
+      `).join("");
+      const doneHtml = sortedDone.length ? `
+        <div class="card-group-head clickable" onclick="toggleGanttDone(event)">
+          <span>${doneOpen ? "▾" : "▸"} 🏁 已完賽 (${sortedDone.length})</span>
+          <span class="sec-toggle-pill">${doneOpen ? "收折" : "展開"}</span>
+        </div>
+        ${doneOpen ? `<div class="card-grid">${sortedDone.map(ev => eventCardHtml(ev)).join("")}</div>` : ""}
+      ` : "";
+      el.innerHTML = groupHtml + doneHtml;
+    }
+
+    function calShift(delta) {
+      calMonth = addMonthsIso(`${calMonth}-01`, delta).slice(0, 7);
+      calSelDay = null;
+      renderAll();
+    }
+    function calToday() {
+      calMonth = REF_TODAY.slice(0, 7);
+      calSelDay = null;
+      renderAll();
+    }
+    function calPick(d) {
+      calSelDay = calSelDay === d ? null : d;
+      if (d.slice(0, 7) !== calMonth) calMonth = d.slice(0, 7);
+      renderAll();
+    }
+
+    function renderCalendarView(list) {
+      const el = document.getElementById("calSection");
+      if (!calMonth) calMonth = REF_TODAY.slice(0, 7);
+      const [y, m] = calMonth.split("-").map(Number);
+      const first = `${calMonth}-01`;
+      const startDow = new Date(y, m - 1, 1).getDay();
+      const dim = daysInMonth(y, m);
+      const monthEnd = `${calMonth}-${String(dim).padStart(2, "0")}`;
+      const totalCells = Math.ceil((startDow + dim) / 7) * 7;
+      const gridStart = addDaysIso(first, -startDow);
+      const CAL_CLS = { "比賽中": "c-live", "報名中": "c-open", "即將開放": "c-soon", "待開賽": "", "報名待定": "c-tbd", "已結束": "c-done" };
+      const matchOn = d => list.filter(ev => ev.matchStart <= d && d <= ev.matchEnd);
+      const dlOn = d => list.filter(ev => isRegConfirmed(ev) && ev.regEnd === d && ev.regEnd >= REF_TODAY && computeStatus(ev) !== "已結束");
+
+      let cells = "";
+      for (let i = 0; i < totalCells; i++) {
+        const d = addDaysIso(gridStart, i);
+        const out = d.slice(0, 7) !== calMonth;
+        const ms = matchOn(d), dls = dlOn(d);
+        const chips = [
+          ...dls.map(ev => `<span class="cal-chip dl" title="報名截止：${escapeHtml(ev.title)}">截 ${escapeHtml(shortTitle(ev))}</span>`),
+          ...ms.map(ev => `<span class="cal-chip ${CAL_CLS[computeStatus(ev)] ?? ""}" title="${escapeHtml(ev.title)}">${escapeHtml(shortTitle(ev))}</span>`)
+        ];
+        const shown = chips.slice(0, 3).join("");
+        const more = chips.length > 3 ? `<span class="cal-more">+${chips.length - 3}</span>` : "";
+        cells += `<div class="cal-cell ${out ? "out" : ""} ${d === REF_TODAY ? "today" : ""} ${d === calSelDay ? "sel" : ""}" onclick="calPick('${d}')">
+          <span class="cal-dnum">${+d.slice(8, 10)}</span><div class="cal-chips">${shown}${more}</div></div>`;
+      }
+
+      // 下方議程：選某天 → 當天；否則 → 本月所有比賽＋報名截止提醒
+      let agendaHead, dlItems, agendaEvents;
+      if (calSelDay) {
+        agendaHead = `${+calSelDay.slice(5, 7)}/${+calSelDay.slice(8, 10)}（週${weekdayOf(calSelDay)}）`;
+        dlItems = dlOn(calSelDay);
+        agendaEvents = matchOn(calSelDay);
+      } else {
+        agendaHead = `${m} 月比賽`;
+        dlItems = list.filter(ev => isRegConfirmed(ev) && ev.regEnd >= first && ev.regEnd <= monthEnd && ev.regEnd >= REF_TODAY && computeStatus(ev) !== "已結束")
+          .sort((a, b) => a.regEnd.localeCompare(b.regEnd));
+        agendaEvents = list.filter(ev => ev.matchStart <= monthEnd && ev.matchEnd >= first);
+      }
+      agendaEvents = [...agendaEvents].sort((a, b) => a.matchStart.localeCompare(b.matchStart));
+      const dlHtml = dlItems.length ? `<div class="dl-list">${dlItems.map(ev => `
+        <div class="dl-item" onclick="openDetailDrawer('${ev.id}', 'reg')">🔥 ${inlineDateLabel(ev.regEnd)} 報名截止・${escapeHtml(shortTitle(ev))}</div>`).join("")}</div>` : "";
+
+      el.innerHTML = `
+        <div class="panel cal-panel">
+          <div class="cal-head">
+            <button type="button" class="btn" onclick="calShift(-1)" aria-label="上個月">‹</button>
+            <h2>${y} 年 ${m} 月</h2>
+            <div style="display:flex;gap:6px;">
+              ${calMonth !== REF_TODAY.slice(0, 7) ? `<button type="button" class="btn" onclick="calToday()">今天</button>` : ""}
+              <button type="button" class="btn" onclick="calShift(1)" aria-label="下個月">›</button>
+            </div>
+          </div>
+          <div class="cal-grid">
+            ${WEEKDAY_ZH.map((w, i) => `<div class="cal-dow ${i === 0 || i === 6 ? "we" : ""}">${w}</div>`).join("")}
+            ${cells}
+          </div>
+          <div class="cal-legend">
+            <span class="cal-chip c-open" style="font-size:11px;width:auto;height:auto;padding:0 6px;border-radius:4px;">報名中</span>
+            <span class="cal-chip c-soon" style="font-size:11px;width:auto;height:auto;padding:0 6px;border-radius:4px;">即將開放</span>
+            <span class="cal-chip" style="font-size:11px;width:auto;height:auto;padding:0 6px;border-radius:4px;">待開賽</span>
+            <span class="cal-chip c-live" style="font-size:11px;width:auto;height:auto;padding:0 6px;border-radius:4px;">比賽中</span>
+            <span class="cal-chip dl" style="font-size:11px;width:auto;height:auto;padding:0 6px;border-radius:4px;">截 報名截止日</span>
+          </div>
+        </div>
+        <div class="cal-agenda-head">
+          <span>📋 ${agendaHead}・${agendaEvents.length} 場</span>
+          ${calSelDay ? `<button type="button" class="btn btn-xs" onclick="calPick('${calSelDay}')">看整個月</button>` : `<span style="font-size:12px;color:var(--text-muted);font-weight:500;">點日期看當天</span>`}
+        </div>
+        ${dlHtml}
+        <div class="card-grid" style="margin-top:8px;">
+          ${agendaEvents.length ? agendaEvents.map(ev => eventCardHtml(ev)).join("") : emptyStateHtml("🗓️", calSelDay ? "這天沒有比賽" : "這個月沒有符合條件的比賽")}
+        </div>`;
+    }
+
+    function renderKidsView() {
+      const el = document.getElementById("kidsSection");
+      if (!kidsData.kids.length) {
+        el.innerHTML = emptyStateHtml("👨‍👩‍👧",
+          `<b style="font-size:16px;color:var(--text);">幫自家小孩記錄報名</b><br>
+           可標記 👀 考慮中、💸 已填表未繳費、✅ 完成報名，撞期會自動提醒。<br>
+           資料只存在這支手機，可用「同步連結」傳 LINE 給家人。`,
+          `<button type="button" class="btn btn-primary" onclick="openKidsModal(event)">＋ 設定我家小孩</button>`);
+        return;
+      }
+      const mine = events.filter(hasKidEntry);
+      const active = mine.filter(e => computeStatus(e) !== "已結束").sort((a, b) => a.matchStart.localeCompare(b.matchStart));
+      const done = mine.filter(e => computeStatus(e) === "已結束").sort((a, b) => b.matchStart.localeCompare(a.matchStart));
+      const unpaid = active.reduce((acc, e) => acc + getEventKidEntries(e).filter(x => x.st === "u").length, 0);
+      const conflicts = active.filter(e => getEventConflicts(e).length > 0).length;
+      const head = `
+        <div class="panel" style="padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <b style="font-size:16px;">👨‍👩‍👧 我家小孩</b>
+            ${kidsData.kids.map(k => `<span class="tag tag-north" style="font-size:13px;">${escapeHtml(k.name)}</span>`).join("")}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs" onclick="openKidsModal(event)">⚙ 管理小孩</button>
+            <button type="button" class="btn btn-xs" onclick="copyKidsSyncLink()">📤 複製同步連結</button>
+          </div>
+        </div>
+        ${unpaid ? `<div class="dl-item" style="cursor:default;">💸 有 ${unpaid} 筆已填表但尚未繳費，記得繳費！</div>` : ""}
+        ${conflicts ? `<div class="dl-item" style="cursor:default;background:var(--amber-bg);color:var(--amber);">⚠️ 有 ${conflicts} 場比賽日期互相重疊（撞期）</div>` : ""}
+        <div style="font-size:12.5px;color:var(--text-muted);padding:0 4px;">點小孩名字可切換狀態：未標記 → 👀 考慮中 → 💸 待繳費 → ✅ 完成；點卡片可填組別／搭檔備註。</div>`;
+      if (!mine.length) {
+        el.innerHTML = head + emptyStateHtml("🏸", "還沒有標記任何賽事。<br>到「🏸 賽事」點開比賽，就能幫小孩標記。",
+          `<button type="button" class="btn" onclick="setView('cards')">去看賽事</button>`);
+        return;
+      }
+      el.innerHTML = head +
+        (active.length ? `<div class="card-group-head"><span>📌 即將到來</span><span class="mono" style="font-size:12px;">${active.length} 場</span></div>
+          <div class="card-grid">${active.map(ev => eventCardHtml(ev, true)).join("")}</div>` : "") +
+        (done.length ? `<div class="card-group-head"><span>🏁 已完賽</span><span class="mono" style="font-size:12px;">${done.length} 場</span></div>
+          <div class="card-grid">${done.map(ev => eventCardHtml(ev, true)).join("")}</div>` : "");
     }
 
     function quickToggleStatus(st) {
