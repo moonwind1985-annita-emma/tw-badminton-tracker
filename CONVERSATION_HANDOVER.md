@@ -151,5 +151,9 @@
 - **刪除**富易達盃 `ev-24fd`（本屆無國小組），全站 57 → **56 場**。
 - 竹林山觀音寺盃 `ev-21lk`：使用者提供 RaceGo 官方成績表 PDF（Azure blob 直連，非 Cloudflare 頁面）→ `scan-pdf` 命中「新北義學國小」，登錄國小中、低年級組亞軍。
 
-### 2026-12-17 更新（第四屆樂穎盃官方賽程解鎖）
+### 2026-12-17 更新（樂穎盃＆舞動山水盃賽程解鎖 ＋ 新增羽球計分快剪工具）
 - **《2026第四屆樂穎盃》`ev-23`**（MY Livescore `opid=302615`）：官方 12/16 公告《[賽程表.pdf](https://go.mylivescore.link/uploads/115150/2026%E7%AC%AC%E5%9B%9B%E5%B1%86%E6%A8%82%E7%A9%8E%E7%9B%83%E5%85%A8%E5%9C%8B%E7%BE%BD%E7%90%83%E9%8C%A6%E6%A8%99%E8%B3%BD_%E8%B3%BD%E7%A8%8B%E8%A1%A8.pdf)》（91 頁），`scan-pdf` 解鎖 `hasSchedule: true` 並填入「新北義學」3 組（皆於 12/26 週六出賽）：小四女單 鄭又心（D3）、小四男單 蔡森紘（U1）、小四男雙 蔡森紘／鄭又心（A3）；同時將 `docUrl` 改為今年官方章程 PDF。另小五男單 H2 籤「翁佳禾」（12/25）未填校名，暫未寫入 `yixueEntries`（待確認）。
+- **《115年聖誕舞動山水盃》`ev-24`**（主辦 12/16 公告《[賽程1216.pdf](https://drive.google.com/file/d/1TGjEw8qXT4HUYKO5Jtixgo_LUtz-DAWO/view)》，62 頁）：解鎖 `hasSchedule: true` 並填入新北義學／義學國小共 **18 組**（12/25 週五 14 組、12/26 週六 4 組），涵蓋小四下女單（王妍心、葉家芯、陳熙媛、卓詩涵）、小四下男單（李秉均、謝宇安、江宥鈞、黃允謙、謝皓比、吳瑞恩）、小四下男雙（謝皓比／黃允謙）、小四下女雙（葉家芯／卓詩涵）、國小父子女（陳熙媛／陳冠霖）、小五六男單（王柏勛、李秉均、葉宸右）、小五六男雙（葉宸右／王柏勛）、國中男雙（卓暘景／蔡哲軒）；國小團體賽未報，五六男單/男雙之吳瑞恩經查為新北市中正國小非義學。
+- **新增 `scoreboard.html` ＋ `badminton_scoreboard_colab.ipynb`**（並於 `index.html` 的 `⋯` 選單加入「🎬 計分快剪」連結）：
+  - `scoreboard.html`：原生 `<video>` 播放＋透明浮動計分板（不跑 4K Canvas 重繪，徹底解決手機卡 63% / 讀取閃退 / 0KB 壞檔），修復手機 390px 爆版、支援中途插改/刪除自動重算全場分數與真正復原、`localStorage` 自動暫存、**勾選「✂️ 匯出時自動剪掉撿球時間」**（可調得分前抓秒數、得分後多留秒數、即時預估剪後片長），一鍵匯出 `.json` 並相容舊版 `emma-gogo.web.app/badminton` JSON。
+  - `badminton_scoreboard_colab.ipynb`：Colab 一鍵合成（支援 Google Drive 雲端硬碟大檔或直接上傳，Pillow 2x 超採樣中文字計分板 PNG ＋ FFmpeg concat overlay ＋ 自動剪撿球 0.05s 音訊淡入淡出，輸出 100% 相容 H.264 `yuv420p` + AAC `192k` `+faststart` MP4，支援 T4 GPU `h264_nvenc` 自動偵測）。

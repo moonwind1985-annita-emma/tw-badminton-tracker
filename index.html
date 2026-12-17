@@ -1117,6 +1117,7 @@
           <span class="more-menu-date mono" title="基準日 (依臺灣時間自動更新)">📅 今天 <span id="refDateDisplay">2026-11-22</span></span>
           <button id="btnKidsModal" type="button" class="btn btn-xs" title="自訂我家小孩標籤與同步連結（僅存於本機瀏覽器）">👨‍👩‍👧 我家小孩設定</button>
           <a id="lnkCheckPage" href="check.html" class="btn btn-xs" title="每週巡檢專頁：依優先級排列待查賽事">🔍 每週巡檢</a>
+          <a id="lnkScoreboardPage" href="scoreboard.html" class="btn btn-xs" title="羽球計分快剪（不閃退標記器＋Colab 合成 MP4）">🎬 計分快剪</a>
           <button id="btnCrawlerModal" type="button" class="btn btn-xs">📡 來源狀態</button>
           <button id="btnExportCsv" type="button" class="btn btn-xs">📥 匯出 CSV</button>
           <a href="#commentSection" class="btn btn-xs">💬 回報情報</a>
@@ -2264,7 +2265,7 @@
         region: "北區",
         venue: "新北市・泰山運動中心 (舞動陽光)",
         address: "新北市泰山區全興路167號",
-        title: "115年聖誕舞動山水盃羽球錦標賽 (國小團體賽)",
+        title: "115年聖誕舞動山水盃羽球錦標賽 (國小團體/單雙打/親子)",
         regStart: "2026-10-26",
         regEnd: "2026-11-30",
         matchStart: "2026-12-25",
@@ -2272,27 +2273,35 @@
         platform: "SurveyCake 官方報名表 (LINE: @sansui)",
         url: "https://www.surveycake.com/s/lK7yP",
         docUrl: "https://wdygsports.com.tw/%E6%B3%B0%E5%B1%B1%E5%9C%8B%E6%B0%91%E9%81%8B%E5%8B%95%E4%B8%AD%E5%BF%83/",
-        grades: "國小四年級以下男/女團體組、國小五六年級男/女團體組（每隊4-6人，至少4人）",
+        grades: "國小四下/五六團體、國小四下/五六男女單打與雙打、國小父子女親子組",
         divisions: [
-          "國小四年級以下男生團體組（4-6人・單、雙、單）",
-          "國小四年級以下女生團體組（4-6人・單、雙、單）",
-          "國小五六年級男生團體組（4-6人・單、雙、單）",
-          "國小五六年級女生團體組（4-6人・單、雙、單）"
+          "國小四年級以下：男單、女單、男雙、女雙、男團",
+          "國小五六年級：男單、女單、男雙、女雙、男團、女團",
+          "國小父子女親子雙打組（18隊）"
         ],
-        eventsList: "國小四下男團、四下女團、五六男團、五六女團",
-        eligibility: "全國國小學童組隊（每隊4-6人、至少4人，每人限報二組；年齡以2026減出生年計算）。",
-        scoring: "三點團體(單·雙·單)",
+        eventsList: "國小四下/五六團體、單打、雙打、國小父子女親子組",
+        eligibility: "全國國小學童自由組隊報名。",
+        scoring: "預賽分組循環、決賽單淘汰；團體三點(單·雙·單)。",
         shuttlecock: "YONEX 贊助指定比賽球",
-        fee: "國小團體 NT$2,000/隊（報名同時繳費，11/30 21:00截止）",
-        drawDate: "",
+        fee: "國小團體 NT$2,000/隊（單/雙/親子依大會公告）",
+        drawDate: "2026-12-16 正式賽程表已公告",
         organizer: "主辦：山水澐游國際有限公司｜協辦：舞動陽光、山水體育用品社｜贊助：YONEX、LP",
-        hasSchedule: false,
-        scheduleLabel: "",
-        scheduleUrl: "",
-        yixueStatus: "🔒 11/30(一)21:00報名截止・待賽程公布後解鎖",
-        yixueEntries: [],
-        fbCheck: "已依 SurveyCake 官方報名表 (https://www.surveycake.com/s/lK7yP) 完整校對：115/12/25(五)~12/26(六) 08:00-22:00 於舞動陽光-泰山運動中心（泰山區全興路167號）舉行，11/30(一)晚間9點截止，國小團體每隊 $2,000。",
-        notes: "🔥 11/30(一)晚間9點報名截止！泰山運動中心（全興路167號）在地主場國小三點團體賽（單、雙、單）。"
+        hasSchedule: true,
+        scheduleLabel: "主辦官方《賽程1216.pdf》(62頁・Google Drive)",
+        scheduleUrl: "https://drive.google.com/file/d/1TGjEw8qXT4HUYKO5Jtixgo_LUtz-DAWO/view",
+        yixueStatus: "✅ 12/16 官方賽程表已核對義學名單 (18組・12/25~26主場大軍出賽)",
+        yixueEntries: [
+          { event: "國小四年級以下女單 (12/25 10:00起・P.14)", players: "王妍心 (A1)、葉家芯 (B4)、陳熙媛 (D11)、卓詩涵 (F17)" },
+          { event: "國小四年級以下男單 (12/25 08:00起・P.16/18)", players: "李秉均 (C9)、謝宇安 (D12)、江宥鈞 (E14)、黃允謙 (M37)、謝皓比 (N42)、吳瑞恩 (P48)" },
+          { event: "國小四年級以下男雙 (12/25 12:48起・P.30)", players: "謝皓比 / 黃允謙 (C7)" },
+          { event: "國小四年級以下女雙 (12/25 13:12起・P.32)", players: "葉家芯 / 卓詩涵 (A1)" },
+          { event: "國小父子女組 (12/25 16:36起・P.47)", players: "陳熙媛 / 陳冠霖 (B6)" },
+          { event: "國小五六年級男單 (12/26 12:00起・P.25/26)", players: "王柏勛 (H24)、李秉均 (N41)、葉宸右 (P48)" },
+          { event: "國小五六年級男雙 (12/26 16:12起・P.34)", players: "葉宸右 / 王柏勛 (I26)" },
+          { event: "國中男雙 (12/25 10:12起・P.37)", players: "卓暘景 / 蔡哲軒 (A1・新北義學)" }
+        ],
+        fbCheck: "已完整掃描主辦 12/16 公告《115年聖誕舞動山水盃羽球錦標賽-賽程1216.pdf》(62頁)：新北義學／義學國小共 18 組出賽（12/25 週五 14 組、12/26 週六 4 組）；國小團體賽未報，另五六男單 L34 / 五六男雙 B6 吳瑞恩為新北市中正國小非義學。",
+        notes: "🔥 泰山運動中心在地主場！12/16 官方賽程表已公告，新北義學大軍共 18 組於 12/25(五)～12/26(六) 出賽（含小四下單雙打、小五六單雙打、國小父子女及國中男雙）。"
       },
       {
         id: "ev-22wz",
