@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b1120">
-<title>🏸 EasyBWF 羽球計分快剪（不閃退標記器 ＋ Colab 高畫質合成）</title>
+<title>🏸 EasyBWF 羽球計分快剪（網頁直接生成 MP4 ＋ 自動剪撿球）</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -103,6 +103,7 @@
   }
   .btn:active { transform: scale(0.96); }
   .btn:hover { opacity: 0.92; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #052e16; }
   .btn-blue { background: var(--blue); color: #fff; }
   .btn-purple { background: var(--purple); color: #fff; }
@@ -197,6 +198,70 @@
     gap: 8px;
     max-width: 100%;
     text-align: center;
+  }
+
+  /* Live Export Progress Banner (Pinned prominently right under the video!) */
+  .export-banner {
+    display: none;
+    padding: 12px 14px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.14));
+    border-top: 1px solid rgba(16, 185, 129, 0.45);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .export-banner.active { display: block; }
+  .export-banner-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #38bdf8);
+    width: 0%;
+    transition: width 0.2s;
+  }
+  .export-subhint {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Export Completed Preview & Download Card */
+  .result-card {
+    display: none;
+    padding: 12px 14px;
+    background: rgba(6, 78, 59, 0.28);
+    border-top: 1px solid rgba(16, 185, 129, 0.55);
+  }
+  .result-card.active { display: block; }
+  .result-video {
+    width: 100%;
+    max-height: 260px;
+    border-radius: 10px;
+    background: #000;
+    margin: 8px 0;
+  }
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
   }
 
   /* Timeline Scrubber & Transport */
@@ -436,25 +501,60 @@
     margin: 10px 0;
   }
   .cut-summary strong { color: #34d399; }
+
+  .big-export-btn {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #042f2e;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+  }
+  .sub-export-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Optional Colab Fallback Accordion */
+  .colab-fallback {
+    margin-top: 10px;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.5);
+    overflow: hidden;
+  }
+  .colab-fallback summary {
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .colab-fallback-body {
+    padding: 0 10px 10px 10px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .colab-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px;
-    margin-top: 10px;
+    gap: 6px;
   }
   @media (max-width: 440px) {
     .colab-actions { grid-template-columns: minmax(0, 1fr); }
   }
-  .colab-steps {
-    margin: 10px 0 0 0;
-    padding: 8px 10px 8px 24px;
-    background: rgba(15, 23, 42, 0.55);
-    border-radius: 10px;
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.55;
-  }
-  .colab-steps b { color: #e2e8f0; }
 
   /* Event History List */
   .event-list {
@@ -550,17 +650,17 @@
   <div class="brand">
     <a class="brand-back" href="index.html" title="回到羽球賽事追蹤">← 賽事</a>
     <span>🏸 EasyBWF 計分快剪</span>
-    <span class="badge">零閃退標記器 ＋ Colab 合成</span>
+    <span class="badge">免 Colab・直接產出 MP4</span>
   </div>
   <div class="header-actions">
     <label class="btn btn-primary" for="videoInput">📂 載入影片</label>
     <input type="file" id="videoInput" accept="video/*" style="display:none">
-    <button class="btn btn-blue" id="exportProjectBtn" title="下載 JSON 專案檔，交給 Colab 合成高畫質 MP4">📦 匯出 Colab 專案檔</button>
+    <button class="btn btn-blue" id="exportVideoBtnTop" title="直接在網頁生成帶計分板的影片並下載">🎬 生成計分影片</button>
   </div>
 </header>
 
 <div class="main-grid">
-  <!-- LEFT: Video Stage & Quick Score Controls -->
+  <!-- LEFT: Video Stage, Live Export Progress & Quick Score Controls -->
   <div class="stage-card">
     <div class="video-wrapper" id="videoWrapper">
       <video id="sourceVideo" playsinline webkit-playsinline preload="metadata"></video>
@@ -568,13 +668,41 @@
 
       <div class="empty-overlay" id="emptyOverlay">
         <div class="empty-ico" style="font-size: 40px;">🏸📱</div>
-        <div class="empty-title">零閃退羽球記分快剪（支援 4K 影片＋Colab 高畫質合成）</div>
+        <div class="empty-title">網頁直接生成羽球計分板影片（免開 Colab・不閃退）</div>
         <div class="empty-desc">
-          手機／電腦直接原生播放（不吃記憶體、絕不閃退），看片隨手點記分與發球時間點，
-          最後匯出 <b>.json 專案檔</b> 交給免費 <b>Google Colab</b> 幾十秒合成 100% 相容 MP4！
+          手機／電腦原生播放不吃記憶體，看片點記分、可勾選 <b>自動剪掉撿球時間</b>，
+          按一下 <b>「直接生成影片」</b> 立刻產出可傳 LINE 的計分板影片！
         </div>
         <label class="upload-big-btn" for="videoInput">📂 從相簿 / 檔案選取羽球影片</label>
-        <div style="font-size: 11.5px; color: var(--muted);">💡 影片留在你的裝置本地播放，不會上傳到這裡</div>
+        <div style="font-size: 11.5px; color: var(--muted);">💡 100% 本機處理，影片不上傳雲端</div>
+      </div>
+    </div>
+
+    <!-- Live Export Progress Banner (Always visible right below video!) -->
+    <div class="export-banner" id="exportBanner">
+      <div class="export-banner-top">
+        <span id="exportStatusText" style="color:#34d399;">🎬 正在合成計分板影片... (0%)</span>
+        <button class="btn btn-red btn-sm" id="stopExportBtn">⏹️ 停止並儲存已錄片段</button>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="exportProgressFill"></div>
+      </div>
+      <div class="export-subhint">
+        <span id="exportDetailText">準備中...</span>
+        <span>⚠️ 合成時請保持畫面開啟、勿切到背景</span>
+      </div>
+    </div>
+
+    <!-- Export Completed Card (Preview + Manual Download + Share to LINE/Photos!) -->
+    <div class="result-card" id="resultCard">
+      <div class="export-banner-top">
+        <span id="resultSummaryText" style="color:#34d399;">✅ 計分板影片已完成！</span>
+        <button class="btn btn-sm" id="closeResultBtn">✕ 收起</button>
+      </div>
+      <video id="resultPreviewVideo" class="result-video" controls playsinline webkit-playsinline></video>
+      <div class="result-actions">
+        <a class="btn btn-primary" id="manualDownloadBtn" download="BWF_Scoreboard.mp4">📥 儲存 / 下載影片</a>
+        <button class="btn btn-blue" id="shareVideoBtn" style="display:none;">📤 直接分享到 LINE / 相簿</button>
       </div>
     </div>
 
@@ -603,7 +731,7 @@
         </div>
         <div class="controls-group">
           <label style="font-size:12px; display:flex; align-items:center; gap:5px; cursor:pointer; color:#34d399; font-weight:700;">
-            <input type="checkbox" id="skipDeadTimePreviewToggle"> ⚡ 預覽時自動跳過撿球
+            <input type="checkbox" id="skipDeadTimePreviewToggle"> ⚡ 預覽時跳過撿球
           </label>
         </div>
       </div>
@@ -612,7 +740,7 @@
     <!-- Giant One-Tap Score Pad -->
     <div class="score-touchpad">
       <button class="pad-btn pad-left" id="addLeftScoreBtn">
-        <span class="pad-team" id="padLeftName">👈 我方 (+1)</span>
+        <span class="pad-team" id="padLeftName">👈 新北義學 (+1)</span>
         <span class="pad-score" id="padLeftScore">0</span>
         <span class="pad-hint">點一下記錄得分（快捷鍵 A）</span>
       </button>
@@ -632,39 +760,39 @@
     </div>
   </div>
 
-  <!-- RIGHT: Export & Cut Dead Time, Scoreboard Designer, Timeline -->
+  <!-- RIGHT: Direct Export + Auto Cut Dead Time, Scoreboard Designer, Timeline -->
   <div class="panel-stack">
-    <!-- NEW: Colab Export & Auto Cut Dead Time Options -->
+    <!-- Direct One-Button Export Panel -->
     <div class="panel panel-highlight">
       <div class="panel-title">
-        <span>🎬 影片合成與「自動剪掉撿球」設定</span>
+        <span>🎬 生成計分板影片（免開 Colab）</span>
         <span style="font-size:11px; color:#34d399;" id="autosaveHint">✅ 已自動暫存</span>
       </div>
 
       <label class="cut-toggle-box checked" id="cutDeadTimeBox">
         <input type="checkbox" id="cutDeadTimeExportToggle" checked>
         <div>
-          <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">✂️ 匯出時自動剪掉撿球時間（只保留精彩回合）</div>
+          <div style="font-size:13.5px; font-weight:800; color:#f8fafc;">✂️ 生成時自動剪掉撿球時間（只留精彩回合）</div>
           <div style="font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4;">
-            勾選：Colab 自動剪掉發球前的空檔與撿球畫面，並無縫拼接回合。<br>
-            取消勾選：保留完整原片長度，只在畫面上燒錄動態計分板。
+            勾選：合成時直接跳過撿球空檔，<b>生成快 2～3 倍、檔案更小、手機不爆記憶體！</b><br>
+            取消勾選：保留完整原片長度，全程燒錄動態計分板。
           </div>
         </div>
       </label>
 
-      <div class="form-grid" id="cutParamsGrid">
+      <div class="form-grid">
         <div class="field">
-          <label>未手動標發球時・自動往前抓幾秒</label>
+          <label>未手動標發球時・自動往前抓</label>
           <select id="autoRallySec">
             <option value="8" selected>得分前 8 秒（推薦）</option>
             <option value="6">得分前 6 秒（快節奏）</option>
             <option value="10">得分前 10 秒（長來回）</option>
             <option value="12">得分前 12 秒</option>
-            <option value="0">僅用我手動按的「發球開始」</option>
+            <option value="0">僅用手動「發球開始」</option>
           </select>
         </div>
         <div class="field">
-          <label>得分後多留幾秒（看慶祝＋跳分）</label>
+          <label>得分後多留（看慶祝＋跳分）</label>
           <select id="postPointSec">
             <option value="1.5">1.5 秒</option>
             <option value="2" selected>2.0 秒（推薦）</option>
@@ -673,39 +801,44 @@
           </select>
         </div>
         <div class="field">
-          <label>Colab 建議輸出解析度</label>
+          <label>輸出畫質（降低記憶體、防卡死）</label>
           <select id="exportResSelect">
-            <option value="1080p" selected>1080p Full HD（推薦）</option>
-            <option value="720p">720p HD（上傳最快）</option>
-            <option value="original">維持原畫質（含 4K）</option>
+            <option value="720p">720p HD 30fps（手機最穩・省空間）</option>
+            <option value="1080p">1080p Full HD 30fps（電腦推薦）</option>
           </select>
         </div>
         <div class="field">
-          <label>Colab 建議輸出幀率</label>
-          <select id="exportFpsSelect">
-            <option value="30" selected>30 fps（推薦・省空間）</option>
-            <option value="60">60 fps（高速球路）</option>
-            <option value="original">維持原幀率</option>
+          <label>合成時音量</label>
+          <select id="exportMonitorSelect">
+            <option value="mute" selected>🔇 靜音背景錄（影片仍保留原音）</option>
+            <option value="hear">🔊 同時聽現場音</option>
           </select>
         </div>
       </div>
 
       <div class="cut-summary" id="cutSummary">
-        尚未標記得分。載入影片並記分後，這裡會即時顯示預估剪輯後的片長。
+        尚未標記得分。載入影片並記分後，這裡會即時估算生成耗時與檔案大小。
       </div>
 
-      <div class="colab-actions">
-        <button class="btn btn-primary" id="exportProjectBtn2" style="padding:11px 12px;">📦 1. 下載專案檔 (.json)</button>
-        <a class="btn btn-purple" id="openColabBtn" style="padding:11px 12px;"
-           href="https://colab.research.google.com/github/moonwind1985-annita-emma/tw-badminton-tracker/blob/main/badminton_scoreboard_colab.ipynb"
-           target="_blank" rel="noopener">🚀 2. 開啟 Colab 合成 MP4 ↗</a>
+      <button class="btn big-export-btn" id="exportVideoBtnMain">🎬 直接生成計分板影片（MP4）</button>
+
+      <div class="sub-export-row">
+        <span id="streamDiskHint">💡 採安全 30fps＋真 H.264 編碼，告別 63% 卡死與 0KB 壞檔</span>
       </div>
 
-      <ol class="colab-steps">
-        <li>看片記分完，點 <b>「下載專案檔 (.json)」</b>（幾 KB 秒存）。</li>
-        <li>把<b>原始影片 + 剛存的 .json</b> 放進 Google 雲端硬碟同一資料夾（或直接在 Colab 上傳）。</li>
-        <li>點 <b>「開啟 Colab 合成 MP4」</b> → 按「全部執行」，幾十秒就產出 100% 相容的計分板 MP4！</li>
-      </ol>
+      <!-- Optional Colab fallback tucked quietly away for 30+ min 4K matches -->
+      <details class="colab-fallback">
+        <summary>☁️ 進階備援：超過 20 分鐘長片 / 要留 4K 原畫質才需用 Colab</summary>
+        <div class="colab-fallback-body">
+          <div>如果影片很長或想保留 4K 60fps，可改存 <code>.json</code> 檔丟免費 Google Colab 幾十秒算圖：</div>
+          <div class="colab-actions">
+            <button class="btn btn-sm" id="exportProjectBtn">📦 下載專案檔 (.json)</button>
+            <a class="btn btn-purple btn-sm"
+               href="https://colab.research.google.com/github/moonwind1985-annita-emma/tw-badminton-tracker/blob/main/badminton_scoreboard_colab.ipynb"
+               target="_blank" rel="noopener">🚀 開啟 Colab 合成 ↗</a>
+          </div>
+        </div>
+      </details>
     </div>
 
     <!-- Scoreboard Customization -->
@@ -748,8 +881,8 @@
           <input type="range" id="scaleSlider" min="0.6" max="1.6" step="0.05" value="1.0">
         </div>
         <div class="field">
-          <label>影片檔名（供 Colab 自動配對）</label>
-          <input type="text" id="videoFileNameInput" placeholder="載入影片會自動帶入" readonly style="color:var(--muted);">
+          <label>影片資訊</label>
+          <input type="text" id="videoFileNameInput" placeholder="尚未載入影片" readonly style="color:var(--muted);">
         </div>
       </div>
     </div>
@@ -759,7 +892,8 @@
       <div class="panel-title">
         <span>⏱️ 比分＆精華時間軸紀錄 (<span id="eventCount">0</span> 筆)</span>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <label class="btn btn-sm" for="loadJsonInput">📂 讀舊檔</label>
+          <button class="btn btn-sm" id="saveJsonQuickBtn" title="備份記分紀錄">💾 存檔</button>
+          <label class="btn btn-sm" for="loadJsonInput">📂 讀檔</label>
           <input type="file" id="loadJsonInput" accept=".json" style="display:none">
           <button class="btn btn-sm" id="clearAllBtn" title="清空全部記分紀錄">🗑️ 清空</button>
         </div>
@@ -778,6 +912,7 @@
 <script>
 (() => {
   const DRAFT_KEY = 'easybwf_colab_draft_v2';
+  const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
   const video = document.getElementById('sourceVideo');
   const videoWrapper = document.getElementById('videoWrapper');
@@ -790,15 +925,13 @@
   const playPauseBtn = document.getElementById('playPauseBtn');
   const timelineMarkers = document.getElementById('timelineMarkers');
 
-  // Action-based events (auto-recalculates all scores even when inserting/deleting in the middle!)
-  // Action: { id, time, type: 'score'|'swap'|'nextGame', team?: 'A'|'B', rallyStart?: number|null }
+  // Action-based events (auto-recalculates scores when inserting/deleting anywhere!)
   let rawEvents = [];
-  let computedEvents = []; // derived with scoreA, scoreB, gamesA, gamesB, server, swapped, clipStart, clipEnd, note
-  let undoStack = [];      // snapshots of rawEvents for true Undo
+  let computedEvents = [];
+  let undoStack = [];
   let rallyInTime = null;
   let loadedFileName = '';
 
-  // Draggable scoreboard normalized coordinates relative to the ACTUAL video display rect (0.0 ~ 1.0)
   let boardPos = { x: 0.03, y: 0.04 };
   let isDragging = false;
   let dragOffset = { x: 0, y: 0 };
@@ -816,19 +949,24 @@
 
   const cutDeadTimeExportToggle = document.getElementById('cutDeadTimeExportToggle');
   const cutDeadTimeBox = document.getElementById('cutDeadTimeBox');
-  const cutParamsGrid = document.getElementById('cutParamsGrid');
   const autoRallySec = document.getElementById('autoRallySec');
   const postPointSec = document.getElementById('postPointSec');
   const exportResSelect = document.getElementById('exportResSelect');
-  const exportFpsSelect = document.getElementById('exportFpsSelect');
+  const exportMonitorSelect = document.getElementById('exportMonitorSelect');
   const skipDeadTimePreviewToggle = document.getElementById('skipDeadTimePreviewToggle');
+
+  // Smart default resolution: 720p on phone (rock-solid memory!), 1080p on desktop
+  exportResSelect.value = IS_MOBILE ? '720p' : '1080p';
+  if (typeof window.showSaveFilePicker === 'function' && !IS_MOBILE) {
+    document.getElementById('streamDiskHint').textContent = '💾 電腦版支援「邊錄邊寫硬碟」，就算錄 30 分鐘也不佔記憶體！';
+  }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
   }
 
   function formatTime(sec) {
@@ -851,7 +989,6 @@
     if (undoStack.length > 60) undoStack.shift();
   }
 
-  // Recompute every event's cumulative score, games, server, swapped, and rally clip bounds
   function recomputeEvents() {
     rawEvents.sort((a, b) => a.time - b.time || a.id - b.id);
     let scoreA = 0, scoreB = 0, gamesA = 0, gamesB = 0, server = 'A', swapped = false;
@@ -889,11 +1026,7 @@
         note = `🏆 新一局 (局數 ${gamesA}-${gamesB})`;
       }
 
-      return {
-        ...ev,
-        scoreA, scoreB, gamesA, gamesB, server, swapped,
-        clipStart, clipEnd, note
-      };
+      return { ...ev, scoreA, scoreB, gamesA, gamesB, server, swapped, clipStart, clipEnd, note };
     });
 
     renderEventList();
@@ -904,7 +1037,6 @@
     drawOverlay();
   }
 
-  // Merge rally intervals for accurate cut-dead-time duration estimation & preview
   function getMergedRallySegments() {
     const rawSegs = computedEvents
       .filter(ev => ev.clipStart !== null && ev.clipEnd !== null && ev.clipEnd > ev.clipStart)
@@ -925,7 +1057,6 @@
     const el = document.getElementById('cutSummary');
     const cutOn = cutDeadTimeExportToggle.checked;
     cutDeadTimeBox.classList.toggle('checked', cutOn);
-    // Dim lead/trail selectors visually when cut is off (keep resolution/fps visible)
     autoRallySec.closest('.field').style.opacity = cutOn ? '1' : '0.45';
     postPointSec.closest('.field').style.opacity = cutOn ? '1' : '0.45';
 
@@ -933,26 +1064,29 @@
     const scoreCount = computedEvents.filter(e => e.type === 'score').length;
     const segs = getMergedRallySegments();
     const keepSec = segs.reduce((acc, s) => acc + (s.end - s.start), 0);
+    const mbPerSec = exportResSelect.value === '1080p' ? 0.65 : 0.38;
 
     if (!cutOn) {
-      el.innerHTML = `🎞️ 模式：<strong>保留完整影片</strong>（不剪撿球，只燒錄動態計分板）` +
-        (dur ? `<br>預計輸出片長：<strong>${formatDurationShort(dur)}</strong>（已標記 ${scoreCount} 球）` : `（已標記 ${scoreCount} 球）`);
+      const estMb = Math.max(1, Math.round(dur * mbPerSec));
+      el.innerHTML = `🎞️ 模式：<strong>保留完整影片</strong>（只燒錄計分板）` +
+        (dur ? `<br>預計片長 <strong>${formatDurationShort(dur)}</strong>（約 ${estMb} MB｜已記 ${scoreCount} 球）` : `（已記 ${scoreCount} 球）`);
       return;
     }
 
     if (scoreCount === 0) {
-      el.innerHTML = `✂️ 模式：<strong>自動剪掉撿球</strong>。播放影片並點記分後，這裡會自動計算剪完剩幾分鐘。`;
+      el.innerHTML = `✂️ 模式：<strong>自動剪掉撿球</strong>。載入影片並記分後，這裡會自動計算剪完剩幾分鐘與預估大小。`;
       return;
     }
     if (segs.length === 0) {
-      el.innerHTML = `⚠️ 你選了「僅用我手動按的發球開始」，但目前還沒有任何回合有標記「發球開始 (In)」，請先標記發球或改選「得分前 8 秒」。`;
+      el.innerHTML = `⚠️ 你選了「僅用手動發球開始」，但目前還沒標記發球點，請改選「得分前 8 秒」或按發球鈕。`;
       return;
     }
     const savedPct = dur > 0 ? Math.max(0, Math.round((1 - keepSec / dur) * 100)) : null;
+    const estMb = Math.max(1, Math.round(keepSec * mbPerSec));
     el.innerHTML = `✂️ 模式：<strong>自動剪掉撿球</strong>（共 <strong>${segs.length}</strong> 段精彩回合 / ${scoreCount} 球）<br>` +
       (dur > 0
-        ? `原片 ${formatDurationShort(dur)} ➔ 剪後約 <strong>${formatDurationShort(keepSec)}</strong>（省掉 <strong>${savedPct}%</strong> 撿球空檔！）`
-        : `預計保留精彩片段約 <strong>${formatDurationShort(keepSec)}</strong>`);
+        ? `原片 ${formatDurationShort(dur)} ➔ 剪後約 <strong>${formatDurationShort(keepSec)}</strong>（省掉 <strong>${savedPct}%</strong> 空檔・約 ${estMb} MB）`
+        : `預計保留 <strong>${formatDurationShort(keepSec)}</strong>（約 ${estMb} MB）`);
   }
 
   function getStateAtTime(t) {
@@ -969,7 +1103,100 @@
     return state;
   }
 
-  // Compute exact displayed video box inside overlayCanvas (handles 16:9 & 9:16 portrait seamlessly!)
+  // Reusable Scoreboard Renderer (used by BOTH screen preview AND export canvas!)
+  function drawScoreboardOn(targetCtx, ox, oy, vidW, vidH, st) {
+    const refBase = vidW >= vidH ? vidW : Math.min(vidW * 1.45, vidH);
+    const scale = (refBase / 1280) * parseFloat(scaleSlider.value);
+    const x = ox + boardPos.x * vidW;
+    const y = oy + boardPos.y * vidH;
+    const theme = themeSelect.value;
+
+    const leftIsA = !st.swapped;
+    const topTeam = leftIsA ? teamAInput.value : teamBInput.value;
+    const botTeam = leftIsA ? teamBInput.value : teamAInput.value;
+    const topFlag = leftIsA ? flagAInput.value : flagBInput.value;
+    const botFlag = leftIsA ? flagBInput.value : flagAInput.value;
+    const topGames = leftIsA ? st.gamesA : st.gamesB;
+    const botGames = leftIsA ? st.gamesB : st.gamesA;
+    const topScore = leftIsA ? st.scoreA : st.scoreB;
+    const botScore = leftIsA ? st.scoreB : st.scoreA;
+    const topServing = (leftIsA && st.server === 'A') || (!leftIsA && st.server === 'B');
+
+    targetCtx.save();
+    targetCtx.translate(x, y);
+    targetCtx.scale(scale, scale);
+
+    const headH = 24;
+    const rowH = 38;
+    const flagW = 58;
+    const nameW = 220;
+    const gameW = 42;
+    const scoreW = 56;
+    const totalW = flagW + nameW + gameW + scoreW;
+
+    const rRect = (c, rx, ry, rw, rh, radii) => {
+      if (typeof c.roundRect === 'function') c.roundRect(rx, ry, rw, rh, radii);
+      else c.rect(rx, ry, rw, rh);
+    };
+
+    targetCtx.fillStyle = theme === 'olympic' ? '#d97706' : (theme === 'glass' ? 'rgba(59,130,246,0.9)' : '#00b140');
+    targetCtx.beginPath();
+    rRect(targetCtx, 0, 0, totalW, headH, [8, 8, 0, 0]);
+    targetCtx.fill();
+
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.font = '800 13px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+    targetCtx.textBaseline = 'middle';
+    targetCtx.textAlign = 'left';
+    targetCtx.fillText(matchTitleInput.value || 'BADMINTON', 10, headH / 2, totalW - 20);
+
+    function drawTeamRow(yOffset, flag, name, games, score, isServing, isBottom) {
+      targetCtx.fillStyle = theme === 'glass' ? 'rgba(15, 23, 42, 0.80)' : '#111827';
+      targetCtx.beginPath();
+      if (isBottom) rRect(targetCtx, 0, yOffset, totalW, rowH, [0, 0, 8, 8]);
+      else targetCtx.rect(0, yOffset, totalW, rowH);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = isBottom ? '#1e3a8a' : '#065f46';
+      targetCtx.fillRect(0, yOffset, flagW, rowH);
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.font = '800 13px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText(flag, flagW / 2, yOffset + rowH / 2, flagW - 6);
+
+      targetCtx.textAlign = 'left';
+      targetCtx.fillStyle = '#f8fafc';
+      targetCtx.font = '700 16px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
+      targetCtx.fillText(name, flagW + 10, yOffset + rowH / 2, nameW - 32);
+
+      if (isServing) {
+        targetCtx.fillStyle = '#10b981';
+        targetCtx.beginPath();
+        targetCtx.arc(flagW + nameW - 14, yOffset + rowH / 2, 5.5, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      targetCtx.fillStyle = '#1f2937';
+      targetCtx.fillRect(flagW + nameW, yOffset, gameW, rowH);
+      targetCtx.fillStyle = '#fbbf24';
+      targetCtx.font = '800 16px sans-serif';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText(String(games), flagW + nameW + gameW / 2, yOffset + rowH / 2);
+
+      targetCtx.fillStyle = theme === 'olympic' ? '#f59e0b' : '#ffffff';
+      targetCtx.fillRect(flagW + nameW + gameW, yOffset, scoreW, rowH);
+      targetCtx.fillStyle = '#0f172a';
+      targetCtx.font = '900 22px sans-serif';
+      targetCtx.fillText(String(score), flagW + nameW + gameW + scoreW / 2, yOffset + rowH / 2);
+    }
+
+    drawTeamRow(headH, topFlag, topTeam, topGames, topScore, topServing, false);
+    targetCtx.fillStyle = 'rgba(255,255,255,0.16)';
+    targetCtx.fillRect(0, headH + rowH - 1, totalW, 1);
+    drawTeamRow(headH + rowH, botFlag, botTeam, botGames, botScore, !topServing, true);
+    targetCtx.restore();
+  }
+
   function getVideoDisplayRect() {
     const cw = overlayCanvas.width;
     const ch = overlayCanvas.height;
@@ -994,110 +1221,14 @@
   }
   window.addEventListener('resize', resizeOverlayCanvas);
 
-  // Draw BWF Broadcast Scoreboard onto transparent overlay canvas (exact math mirrored in Colab Pillow renderer!)
   function drawOverlay() {
-    const cw = overlayCanvas.width;
-    const ch = overlayCanvas.height;
-    ctx.clearRect(0, 0, cw, ch);
-
+    ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
     const box = getVideoDisplayRect();
     const st = getStateAtTime(video.currentTime || 0);
-    // Scale relative to reference width of 1280px (or short side * 1.6 for vertical video)
-    const refBase = box.vw >= box.vh ? box.w : Math.min(box.w * 1.45, box.h);
-    const scale = (refBase / 1280) * parseFloat(scaleSlider.value);
-    const x = box.x + boardPos.x * box.w;
-    const y = box.y + boardPos.y * box.h;
-    const theme = themeSelect.value;
-
-    const leftIsA = !st.swapped;
-    const topTeam = leftIsA ? teamAInput.value : teamBInput.value;
-    const botTeam = leftIsA ? teamBInput.value : teamAInput.value;
-    const topFlag = leftIsA ? flagAInput.value : flagBInput.value;
-    const botFlag = leftIsA ? flagBInput.value : flagAInput.value;
-    const topGames = leftIsA ? st.gamesA : st.gamesB;
-    const botGames = leftIsA ? st.gamesB : st.gamesA;
-    const topScore = leftIsA ? st.scoreA : st.scoreB;
-    const botScore = leftIsA ? st.scoreB : st.scoreA;
-    const topServing = (leftIsA && st.server === 'A') || (!leftIsA && st.server === 'B');
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-
-    const headH = 24;
-    const rowH = 38;
-    const flagW = 58;
-    const nameW = 220;
-    const gameW = 42;
-    const scoreW = 56;
-    const totalW = flagW + nameW + gameW + scoreW;
-
-    // Header bar
-    ctx.fillStyle = theme === 'olympic' ? '#d97706' : (theme === 'glass' ? 'rgba(59,130,246,0.9)' : '#00b140');
-    ctx.beginPath();
-    ctx.roundRect(0, 0, totalW, headH, [8, 8, 0, 0]);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 13px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillText(matchTitleInput.value || 'BADMINTON', 10, headH / 2, totalW - 20);
-
-    function drawTeamRow(yOffset, flag, name, games, score, isServing, isBottom) {
-      ctx.fillStyle = theme === 'glass' ? 'rgba(15, 23, 42, 0.80)' : '#111827';
-      ctx.beginPath();
-      if (isBottom) ctx.roundRect(0, yOffset, totalW, rowH, [0, 0, 8, 8]);
-      else ctx.rect(0, yOffset, totalW, rowH);
-      ctx.fill();
-
-      // Flag / short tag
-      ctx.fillStyle = isBottom ? '#1e3a8a' : '#065f46';
-      ctx.fillRect(0, yOffset, flagW, rowH);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 13px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(flag, flagW / 2, yOffset + rowH / 2, flagW - 6);
-
-      // Name
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
-      ctx.fillText(name, flagW + 10, yOffset + rowH / 2, nameW - 32);
-
-      // Serving indicator dot
-      if (isServing) {
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        ctx.arc(flagW + nameW - 14, yOffset + rowH / 2, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Games won
-      ctx.fillStyle = '#1f2937';
-      ctx.fillRect(flagW + nameW, yOffset, gameW, rowH);
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '800 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(games), flagW + nameW + gameW / 2, yOffset + rowH / 2);
-
-      // Points
-      ctx.fillStyle = theme === 'olympic' ? '#f59e0b' : '#ffffff';
-      ctx.fillRect(flagW + nameW + gameW, yOffset, scoreW, rowH);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '900 22px sans-serif';
-      ctx.fillText(String(score), flagW + nameW + gameW + scoreW / 2, yOffset + rowH / 2);
-    }
-
-    drawTeamRow(headH, topFlag, topTeam, topGames, topScore, topServing, false);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
-    ctx.fillRect(0, headH + rowH - 1, totalW, 1);
-    drawTeamRow(headH + rowH, botFlag, botTeam, botGames, botScore, !topServing, true);
-
-    ctx.restore();
+    drawScoreboardOn(ctx, box.x, box.y, box.w, box.h, st);
   }
 
-  // Load local video (Zero transcoding, native decode)
+  // Load local video (Native decode — zero 4K canvas memory crash!)
   videoInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1109,6 +1240,7 @@
     loadedFileName = file.name;
     videoFileNameInput.value = file.name;
     emptyOverlay.classList.add('hidden');
+    document.getElementById('resultCard').classList.remove('active');
     showToast(`已載入：${file.name}`);
   });
 
@@ -1116,40 +1248,44 @@
     videoWrapper.classList.toggle('portrait-video', video.videoHeight > video.videoWidth);
     seekSlider.max = video.duration || 100;
     seekSlider.value = 0;
+    videoFileNameInput.value = `${loadedFileName || '影片'} (${video.videoWidth}x${video.videoHeight})`;
     updateTimeLabel();
     recomputeEvents();
     requestAnimationFrame(resizeOverlayCanvas);
   });
 
   video.addEventListener('error', () => {
-    showToast('⚠️ 瀏覽器無法解碼這支影片格式，但仍可匯出專案檔交給 Colab 處理');
+    showToast('⚠️ 瀏覽器不支援此影片編碼（如部分 HEVC），建議改用下方 Colab 合成');
   });
 
   video.addEventListener('play', () => { playPauseBtn.textContent = '⏸️ 暫停'; });
   video.addEventListener('pause', () => { playPauseBtn.textContent = '▶️ 播放'; });
 
   playPauseBtn.addEventListener('click', () => {
+    if (isExporting) return;
     if (!video.src) { showToast('請先點上方「載入影片」'); return; }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     if (video.paused) video.play().catch(() => {});
     else video.pause();
   });
 
   document.getElementById('stepBackBtn').addEventListener('click', () => {
-    if (!video.src) return;
+    if (isExporting || !video.src) return;
     video.currentTime = Math.max(0, video.currentTime - 2);
     syncUiToVideo();
   });
   document.getElementById('stepFwdBtn').addEventListener('click', () => {
-    if (!video.src) return;
+    if (isExporting || !video.src) return;
     video.currentTime = Math.min(video.duration || 0, video.currentTime + 3);
     syncUiToVideo();
   });
   document.getElementById('speedSelect').addEventListener('change', (e) => {
+    if (isExporting) return;
     video.playbackRate = parseFloat(e.target.value);
   });
 
   seekSlider.addEventListener('input', () => {
-    if (!video.src) return;
+    if (isExporting || !video.src) return;
     video.currentTime = parseFloat(seekSlider.value);
     syncUiToVideo();
   });
@@ -1161,15 +1297,10 @@
   });
 
   [matchTitleInput, themeSelect, teamAInput, teamBInput, flagAInput, flagBInput].forEach(el => {
-    el.addEventListener('input', () => {
-      recomputeEvents();
-    });
+    el.addEventListener('input', recomputeEvents);
   });
-
-  [cutDeadTimeExportToggle, autoRallySec, postPointSec, exportResSelect, exportFpsSelect].forEach(el => {
-    el.addEventListener('change', () => {
-      recomputeEvents();
-    });
+  [cutDeadTimeExportToggle, autoRallySec, postPointSec, exportResSelect].forEach(el => {
+    el.addEventListener('change', recomputeEvents);
   });
 
   function updateTimeLabel() {
@@ -1197,8 +1328,8 @@
     drawOverlay();
   }
 
-  // Record Score Action
   function recordScore(sideClicked) {
+    if (isExporting) return;
     const t = Number((video.currentTime || 0).toFixed(2));
     const cur = getStateAtTime(t);
     const leftIsA = !cur.swapped;
@@ -1217,7 +1348,6 @@
     const rallyBtn = document.getElementById('rallyMarkBtn');
     rallyBtn.textContent = '🟢 標記發球開始 (In)';
     rallyBtn.className = 'btn btn-amber';
-
     recomputeEvents();
   }
 
@@ -1225,6 +1355,7 @@
   document.getElementById('addRightScoreBtn').addEventListener('click', () => recordScore('RIGHT'));
 
   document.getElementById('rallyMarkBtn').addEventListener('click', (e) => {
+    if (isExporting) return;
     const t = video.currentTime || 0;
     if (rallyInTime === null) {
       rallyInTime = t;
@@ -1238,6 +1369,7 @@
   });
 
   document.getElementById('swapSidesBtn').addEventListener('click', () => {
+    if (isExporting) return;
     const t = Number((video.currentTime || 0).toFixed(2));
     pushUndo();
     rawEvents.push({ id: Date.now() + Math.random(), time: t, type: 'swap' });
@@ -1245,25 +1377,23 @@
   });
 
   document.getElementById('nextGameBtn').addEventListener('click', () => {
+    if (isExporting) return;
     const t = Number((video.currentTime || 0).toFixed(2));
     pushUndo();
     rawEvents.push({ id: Date.now() + Math.random(), time: t, type: 'nextGame' });
     recomputeEvents();
   });
 
-  // True Undo (restores exact previous action, not just last timestamp!)
   document.getElementById('undoEventBtn').addEventListener('click', () => {
-    if (undoStack.length === 0) {
-      showToast('已經沒有可復原的步驟');
-      return;
-    }
+    if (isExporting) return;
+    if (undoStack.length === 0) { showToast('已經沒有可復原的步驟'); return; }
     rawEvents = undoStack.pop();
     recomputeEvents();
     showToast('已復原上一步');
   });
 
   document.getElementById('clearAllBtn').addEventListener('click', () => {
-    if (rawEvents.length === 0) return;
+    if (isExporting || rawEvents.length === 0) return;
     if (!confirm(`確定要清空全部 ${rawEvents.length} 筆記分紀錄嗎？`)) return;
     pushUndo();
     rawEvents = [];
@@ -1271,13 +1401,12 @@
     showToast('已清空全部紀錄（按「復原上一步」可救回）');
   });
 
-  // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
-    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (isExporting || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); playPauseBtn.click(); }
-    else if (e.key === 'a' || e.key === 'A') { recordScore('LEFT'); }
-    else if (e.key === 'l' || e.key === 'L') { recordScore('RIGHT'); }
-    else if (e.key === 'i' || e.key === 'I') { document.getElementById('rallyMarkBtn').click(); }
+    else if (e.key === 'a' || e.key === 'A') recordScore('LEFT');
+    else if (e.key === 'l' || e.key === 'L') recordScore('RIGHT');
+    else if (e.key === 'i' || e.key === 'I') document.getElementById('rallyMarkBtn').click();
     else if (e.code === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - 2); syncUiToVideo(); }
     else if (e.code === 'ArrowRight') { video.currentTime = Math.min(video.duration || 0, video.currentTime + 3); syncUiToVideo(); }
   });
@@ -1308,16 +1437,14 @@
         <button class="del-btn" title="刪除此紀錄（後面分數自動重算）">🗑️</button>
       `;
       row.addEventListener('click', (e) => {
+        if (isExporting) return;
         if (e.target.classList.contains('del-btn')) {
           pushUndo();
           rawEvents = rawEvents.filter(x => x.id !== ev.id);
           recomputeEvents();
           return;
         }
-        if (video.src) {
-          video.currentTime = ev.time;
-          syncUiToVideo();
-        }
+        if (video.src) { video.currentTime = ev.time; syncUiToVideo(); }
       });
       container.appendChild(row);
     });
@@ -1343,20 +1470,18 @@
     }
   }
 
-  // Dragging Scoreboard on Overlay Canvas (relative to actual video frame!)
+  // Drag scoreboard on overlay
   function pointerToVideoNorm(clientX, clientY) {
     const rect = overlayCanvas.getBoundingClientRect();
     const dpr = overlayCanvas.width / Math.max(1, rect.width);
     const px = (clientX - rect.left) * dpr;
     const py = (clientY - rect.top) * dpr;
     const box = getVideoDisplayRect();
-    return {
-      x: (px - box.x) / Math.max(1, box.w),
-      y: (py - box.y) / Math.max(1, box.h)
-    };
+    return { x: (px - box.x) / Math.max(1, box.w), y: (py - box.y) / Math.max(1, box.h) };
   }
 
   overlayCanvas.addEventListener('pointerdown', (e) => {
+    if (isExporting) return;
     const pt = pointerToVideoNorm(e.clientX, e.clientY);
     if (pt.x >= boardPos.x - 0.03 && pt.x <= boardPos.x + 0.55 &&
         pt.y >= boardPos.y - 0.03 && pt.y <= boardPos.y + 0.28) {
@@ -1366,7 +1491,6 @@
       dragOffset.y = pt.y - boardPos.y;
       overlayCanvas.setPointerCapture(e.pointerId);
     } else if (video.src) {
-      // Tap empty area on video to play/pause
       playPauseBtn.click();
     }
   });
@@ -1378,35 +1502,379 @@
     drawOverlay();
   });
   overlayCanvas.addEventListener('pointerup', () => {
-    if (isDragging) {
-      isDragging = false;
-      overlayCanvas.classList.remove('dragging');
-      saveDraft();
+    if (isDragging) { isDragging = false; overlayCanvas.classList.remove('dragging'); saveDraft(); }
+  });
+
+  // =========================================================================
+  // 🎬 DIRECT IN-BROWSER VIDEO EXPORTER (Fixed: Safe 720p/1080p 30fps,
+  //    True H.264 Codec Priority, Live Dead-Time Skipping, Disk Streaming on
+  //    Desktop, Screen WakeLock, Zero 0KB Silent Failure, Inline Preview+Share)
+  // =========================================================================
+  let isExporting = false;
+  let cancelExportFlag = false;
+  let activeRecorder = null;
+  let audioCtx = null;
+  let audioSourceNode = null;
+  let audioExportDest = null;
+  let audioMonitorGain = null;
+  let lastResultUrl = null;
+  let lastResultFile = null;
+
+  function pickSafeMimeType() {
+    // STRICTLY prefer real H.264 High/Main/Level 4.0 (supports 720p/1080p!)
+    // NEVER use avc1.42E01E (Level 3.0 fails >720x576) or bare 'video/mp4' on Chrome (which sneaks VP9 into MP4!)
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const candidates = [
+      'video/mp4;codecs=avc1.640028,mp4a.40.2',
+      'video/mp4;codecs=avc1.4D4028,mp4a.40.2',
+      'video/mp4;codecs=avc1.42E028,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a.40.2',
+      ...(isSafari ? ['video/mp4'] : []),
+      'video/mp4;codecs=avc1,opus',
+      'video/mp4;codecs=avc1',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    for (const m of candidates) {
+      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return '';
+  }
+
+  function seekVideoTo(t) {
+    return new Promise((resolve) => {
+      if (Math.abs(video.currentTime - t) < 0.04) { resolve(); return; }
+      let done = false;
+      const finish = () => { if (!done) { done = true; video.removeEventListener('seeked', finish); resolve(); } };
+      video.addEventListener('seeked', finish);
+      setTimeout(finish, 1800); // safety timeout
+      video.currentTime = t;
+    });
+  }
+
+  async function startDirectExport() {
+    if (isExporting) return;
+    if (!video.src || !isFinite(video.duration) || video.duration <= 0) {
+      showToast('⚠️ 請先載入一支可播放的羽球影片！');
+      return;
+    }
+    if (typeof MediaRecorder === 'undefined') {
+      alert('此瀏覽器不支援直接錄製影片，請改點下方「Colab 雲端合成」。');
+      return;
+    }
+
+    const mimeType = pickSafeMimeType();
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+    const cutOn = cutDeadTimeExportToggle.checked;
+    const dur = video.duration;
+    let clips = cutOn ? getMergedRallySegments() : [{ start: 0, end: dur }];
+    if (cutOn && clips.length === 0) {
+      if (!confirm('目前還沒標記任何得分回合，要改為「保留完整影片」直接輸出嗎？')) return;
+      clips = [{ start: 0, end: dur }];
+    }
+    const totalTargetSec = clips.reduce((acc, c) => acc + Math.max(0.1, c.end - c.start), 0);
+
+    // Compute safe export dimensions (720p or 1080p short-side cap, even numbers for H.264!)
+    const srcW = video.videoWidth || 1280;
+    const srcH = video.videoHeight || 720;
+    const maxShort = exportResSelect.value === '1080p' ? 1080 : 720;
+    let outW = srcW, outH = srcH;
+    if (Math.min(srcW, srcH) > maxShort) {
+      const ratio = maxShort / Math.min(srcW, srcH);
+      outW = Math.round((srcW * ratio) / 2) * 2;
+      outH = Math.round((srcH * ratio) / 2) * 2;
+    } else {
+      outW = srcW - (srcW % 2);
+      outH = srcH - (srcH % 2);
+    }
+    const bitrate = exportResSelect.value === '1080p' ? 5_000_000 : 2_800_000;
+
+    // On Desktop Chrome/Edge: offer direct-to-disk streaming so RAM stays near 0 MB!
+    let diskWritable = null;
+    const baseName = (loadedFileName || matchTitleInput.value || 'badminton')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[\\/:*?"<>|\s]+/g, '_')
+      .slice(0, 36);
+    const outFileName = `BWF_${baseName}_${cutOn ? '剪撿球' : '完整版'}.${ext}`;
+
+    if (typeof window.showSaveFilePicker === 'function' && !IS_MOBILE && totalTargetSec > 180) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: outFileName,
+          types: [{ description: '影片檔案', accept: { [ext === 'mp4' ? 'video/mp4' : 'video/webm']: [`.${ext}`] } }]
+        });
+        diskWritable = await handle.createWritable();
+      } catch (e) {
+        if (e.name === 'AbortError') return; // User cancelled save dialog
+        diskWritable = null; // Fallback to Blob download
+      }
+    }
+
+    // Prime AudioContext synchronously inside click gesture so mobile Chrome/Safari allows audio & play!
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        audioSourceNode = audioCtx.createMediaElementSource(video);
+        audioExportDest = audioCtx.createMediaStreamDestination();
+        audioMonitorGain = audioCtx.createGain();
+        audioSourceNode.connect(audioExportDest);
+        audioSourceNode.connect(audioMonitorGain);
+        audioMonitorGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      if (audioMonitorGain) {
+        audioMonitorGain.gain.value = exportMonitorSelect.value === 'hear' ? 1.0 : 0.0;
+      }
+    } catch (err) {
+      console.warn('AudioContext setup fallback:', err);
+    }
+
+    // Request Screen WakeLock on mobile so phone doesn't sleep mid-export
+    let wakeLock = null;
+    try {
+      if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (_) {}
+
+    isExporting = true;
+    cancelExportFlag = false;
+    document.getElementById('exportVideoBtnTop').disabled = true;
+    document.getElementById('exportVideoBtnMain').disabled = true;
+    document.getElementById('resultCard').classList.remove('active');
+
+    const banner = document.getElementById('exportBanner');
+    const statusText = document.getElementById('exportStatusText');
+    const detailText = document.getElementById('exportDetailText');
+    const progressFill = document.getElementById('exportProgressFill');
+    banner.classList.add('active');
+    progressFill.style.width = '0%';
+    statusText.textContent = '🎬 正在準備編碼器...';
+    detailText.textContent = `${outW}×${outH} 30fps｜${cutOn ? `共 ${clips.length} 段回合` : '完整影片'}${diskWritable ? '｜💾 直寫硬碟模式' : ''}`;
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Create dedicated offscreen export canvas (safe 720p/1080p, destroyed after export!)
+    const expCanvas = document.createElement('canvas');
+    expCanvas.width = outW;
+    expCanvas.height = outH;
+    const expCtx = expCanvas.getContext('2d', { alpha: false });
+
+    const stream = expCanvas.captureStream(30);
+    if (audioExportDest) {
+      const aTracks = audioExportDest.stream.getAudioTracks();
+      if (aTracks.length > 0) stream.addTrack(aTracks[0]);
+    }
+
+    const chunks = [];
+    let totalBytes = 0;
+    let recErrorMsg = '';
+    let diskWriteQueue = Promise.resolve();
+
+    try {
+      activeRecorder = new MediaRecorder(stream, {
+        ...(mimeType ? { mimeType } : {}),
+        videoBitsPerSecond: bitrate
+      });
+    } catch (err) {
+      // Retry without explicit bitrate/mime if device is picky
+      activeRecorder = new MediaRecorder(stream);
+    }
+
+    activeRecorder.onerror = (ev) => {
+      recErrorMsg = ev.error ? `${ev.error.name}: ${ev.error.message}` : '未知編碼錯誤';
+      cancelExportFlag = true;
+    };
+    activeRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) {
+        totalBytes += ev.data.size;
+        if (diskWritable) {
+          const d = ev.data;
+          diskWriteQueue = diskWriteQueue.then(() => diskWritable.write(d)).catch(() => {});
+        } else {
+          chunks.push(ev.data);
+        }
+      }
+    };
+
+    const recorderStopped = new Promise((resolve) => {
+      activeRecorder.onstop = resolve;
+    });
+
+    let drawing = false;
+    function pumpFrame() {
+      if (drawing && video.readyState >= 2) {
+        expCtx.drawImage(video, 0, 0, outW, outH);
+        const st = getStateAtTime(video.currentTime);
+        drawScoreboardOn(expCtx, 0, 0, outW, outH, st);
+        drawOverlay();
+      }
+      if (isExporting) requestAnimationFrame(pumpFrame);
+    }
+
+    try {
+      video.pause();
+      video.playbackRate = 1.0;
+      document.getElementById('speedSelect').value = '1';
+
+      await seekVideoTo(clips[0].start);
+      // Draw initial frame before starting recorder so first frame is never black
+      if (video.readyState >= 2) {
+        expCtx.drawImage(video, 0, 0, outW, outH);
+        drawScoreboardOn(expCtx, 0, 0, outW, outH, getStateAtTime(clips[0].start));
+      }
+
+      activeRecorder.start(800);
+      requestAnimationFrame(pumpFrame);
+
+      let recordedSecSoFar = 0;
+      for (let i = 0; i < clips.length; i++) {
+        if (cancelExportFlag) break;
+        const c = clips[i];
+        if (i > 0) {
+          video.pause();
+          drawing = false;
+          if (activeRecorder.state === 'recording') {
+            try { activeRecorder.pause(); } catch (_) {}
+          }
+          await seekVideoTo(c.start);
+          if (video.readyState >= 2) {
+            expCtx.drawImage(video, 0, 0, outW, outH);
+            drawScoreboardOn(expCtx, 0, 0, outW, outH, getStateAtTime(c.start));
+          }
+          if (activeRecorder.state === 'paused') {
+            try { activeRecorder.resume(); } catch (_) {}
+          }
+        }
+
+        drawing = true;
+        try {
+          await video.play();
+        } catch (playErr) {
+          recErrorMsg = '瀏覽器擋住了自動播放，請重新點一次生成按鈕';
+          cancelExportFlag = true;
+          break;
+        }
+
+        await new Promise((resolve) => {
+          const checkIv = setInterval(() => {
+            const curInClip = Math.max(0, video.currentTime - c.start);
+            const pct = Math.min(99, Math.round(((recordedSecSoFar + curInClip) / Math.max(0.1, totalTargetSec)) * 100));
+            const mbNow = (totalBytes / 1024 / 1024).toFixed(1);
+            progressFill.style.width = `${pct}%`;
+            statusText.textContent = `🎬 正在生成計分影片... ${pct}%` + (cutOn ? `（第 ${i + 1}/${clips.length} 回合）` : '');
+            detailText.textContent = `${outW}×${outH}｜已錄 ${formatDurationShort(recordedSecSoFar + curInClip)} / ${formatDurationShort(totalTargetSec)}｜約 ${mbNow} MB`;
+            seekSlider.value = video.currentTime;
+            updateTimeLabel();
+
+            if (cancelExportFlag || video.currentTime >= c.end - 0.03 || video.ended) {
+              clearInterval(checkIv);
+              resolve();
+            }
+          }, 80);
+        });
+        recordedSecSoFar += Math.max(0, Math.min(c.end, video.currentTime) - c.start);
+      }
+
+      video.pause();
+      drawing = false;
+      if (activeRecorder.state !== 'inactive') {
+        try { activeRecorder.requestData(); } catch (_) {}
+        activeRecorder.stop();
+      }
+      await recorderStopped;
+      if (diskWritable) {
+        await diskWriteQueue;
+        await diskWritable.close();
+      }
+
+      // Guard against 0 KB failed files!
+      if (recErrorMsg || totalBytes < 1024) {
+        alert(`⚠️ 影片生成失敗（${recErrorMsg || '編碼器未輸出資料'}）。\n建議：把畫質調成「720p」再試一次，或點下方「Colab 雲端合成」處理這支影片。`);
+      } else if (diskWritable) {
+        progressFill.style.width = '100%';
+        showToast(`✅ 已直接存到硬碟：${outFileName} (${(totalBytes / 1024 / 1024).toFixed(1)} MB)`);
+      } else {
+        const blob = new Blob(chunks, { type: mimeType || 'video/mp4' });
+        if (lastResultUrl) URL.revokeObjectURL(lastResultUrl);
+        lastResultUrl = URL.createObjectURL(blob);
+        lastResultFile = new File([blob], outFileName, { type: blob.type });
+
+        const previewVid = document.getElementById('resultPreviewVideo');
+        previewVid.src = lastResultUrl;
+        const dlBtn = document.getElementById('manualDownloadBtn');
+        dlBtn.href = lastResultUrl;
+        dlBtn.download = outFileName;
+
+        const shareBtn = document.getElementById('shareVideoBtn');
+        if (navigator.canShare && navigator.canShare({ files: [lastResultFile] })) {
+          shareBtn.style.display = 'inline-flex';
+        } else {
+          shareBtn.style.display = 'none';
+        }
+
+        const sizeMb = (blob.size / 1024 / 1024).toFixed(1);
+        document.getElementById('resultSummaryText').textContent =
+          `✅ 完成！${outFileName}（${sizeMb} MB・${outW}×${outH}）`;
+        document.getElementById('resultCard').classList.add('active');
+
+        // Auto-trigger download once (and keep manual button visible if browser blocks auto-download!)
+        dlBtn.click();
+        showToast(`✅ 計分影片已完成 (${sizeMb} MB)！若未自動下載請點綠色「儲存影片」按鈕`);
+      }
+    } finally {
+      isExporting = false;
+      activeRecorder = null;
+      banner.classList.remove('active');
+      document.getElementById('exportVideoBtnTop').disabled = false;
+      document.getElementById('exportVideoBtnMain').disabled = false;
+      if (audioMonitorGain) audioMonitorGain.gain.value = 1.0; // Restore normal playback audio!
+      if (wakeLock) wakeLock.release().catch(() => {});
+      // Free export canvas memory immediately
+      expCanvas.width = 1;
+      expCanvas.height = 1;
+      syncUiToVideo();
+    }
+  }
+
+  document.getElementById('exportVideoBtnTop').addEventListener('click', startDirectExport);
+  document.getElementById('exportVideoBtnMain').addEventListener('click', startDirectExport);
+  document.getElementById('stopExportBtn').addEventListener('click', () => {
+    if (isExporting) {
+      cancelExportFlag = true;
+      showToast('正在收尾並儲存已錄製片段...');
+    }
+  });
+  document.getElementById('closeResultBtn').addEventListener('click', () => {
+    document.getElementById('resultCard').classList.remove('active');
+  });
+  document.getElementById('shareVideoBtn').addEventListener('click', async () => {
+    if (!lastResultFile) return;
+    try {
+      await navigator.share({ title: matchTitleInput.value || '羽球計分影片', files: [lastResultFile] });
+    } catch (e) {
+      if (e.name !== 'AbortError') showToast('請改點綠色「儲存 / 下載影片」按鈕');
     }
   });
 
-  // Lightweight playback sync loop (only updates lightweight overlay, NEVER copies video pixels!)
+  // Playback sync loop (lightweight overlay only — never copies 4K frames during normal viewing!)
   let lastRenderedSec = -1;
   function tick() {
-    if (!video.paused && !video.ended) {
+    if (!isExporting && !video.paused && !video.ended) {
       const curT = video.currentTime;
-
       if (skipDeadTimePreviewToggle.checked) {
         const segs = getMergedRallySegments();
         if (segs.length > 0) {
           const inRally = segs.some(s => curT >= s.start - 0.15 && curT <= s.end + 0.05);
           if (!inRally) {
             const nextSeg = segs.find(s => s.start > curT);
-            if (nextSeg) {
-              video.currentTime = nextSeg.start;
-            } else if (curT > segs[segs.length - 1].end + 0.2) {
+            if (nextSeg) video.currentTime = nextSeg.start;
+            else if (curT > segs[segs.length - 1].end + 0.2) {
               video.pause();
               showToast('✅ 所有標記回合預覽完畢');
             }
           }
         }
       }
-
       if (Math.abs(curT - lastRenderedSec) >= 0.04) {
         lastRenderedSec = curT;
         syncUiToVideo();
@@ -1416,12 +1884,12 @@
   }
   requestAnimationFrame(tick);
 
-  // Build Colab-ready JSON project payload
+  // Project JSON export/import (for backup or optional Colab 4K fallback)
   function buildProjectPayload() {
     return {
       version: 2,
       exportedAt: new Date().toISOString(),
-      videoFileName: loadedFileName || videoFileNameInput.value || '',
+      videoFileName: loadedFileName || '',
       videoWidth: video.videoWidth || 1920,
       videoHeight: video.videoHeight || 1080,
       videoDuration: isFinite(video.duration) ? Number(video.duration.toFixed(2)) : 0,
@@ -1438,9 +1906,8 @@
         autoLeadSec: parseFloat(autoRallySec.value),
         postPointSec: parseFloat(postPointSec.value),
         resolution: exportResSelect.value,
-        fps: exportFpsSelect.value
+        fps: '30'
       },
-      // Include both raw actions & computed scoreboard states + rally segments for Colab
       events: computedEvents,
       rallySegments: getMergedRallySegments()
     };
@@ -1461,13 +1928,12 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
-    showToast(`✅ 已下載 ${fileName}（${payload.exportOptions.cutDeadTime ? '已勾選自動剪撿球' : '保留完整影片'}）`);
+    showToast(`✅ 已下載備份檔 ${fileName}`);
   }
 
   document.getElementById('exportProjectBtn').addEventListener('click', downloadProjectJson);
-  document.getElementById('exportProjectBtn2').addEventListener('click', downloadProjectJson);
+  document.getElementById('saveJsonQuickBtn').addEventListener('click', downloadProjectJson);
 
-  // Load JSON (compatible with BOTH v2 and legacy emma-gogo.web.app/badminton JSON!)
   function applyLoadedData(data) {
     if (data.matchTitle !== undefined) matchTitleInput.value = data.matchTitle;
     if (data.theme) themeSelect.value = data.theme;
@@ -1480,39 +1946,30 @@
       scaleVal.textContent = Math.round(parseFloat(data.scale) * 100) + '%';
     }
     if (data.boardPos) boardPos = data.boardPos;
-    if (data.videoFileName) {
-      loadedFileName = data.videoFileName;
-      videoFileNameInput.value = data.videoFileName;
-    }
     if (data.exportOptions) {
       if (typeof data.exportOptions.cutDeadTime === 'boolean') cutDeadTimeExportToggle.checked = data.exportOptions.cutDeadTime;
       if (data.exportOptions.autoLeadSec !== undefined) autoRallySec.value = String(data.exportOptions.autoLeadSec);
       if (data.exportOptions.postPointSec !== undefined) postPointSec.value = String(data.exportOptions.postPointSec);
-      if (data.exportOptions.resolution) exportResSelect.value = data.exportOptions.resolution;
-      if (data.exportOptions.fps) exportFpsSelect.value = String(data.exportOptions.fps);
+      if (data.exportOptions.resolution === '720p' || data.exportOptions.resolution === '1080p') {
+        exportResSelect.value = data.exportOptions.resolution;
+      }
     }
 
     const incoming = Array.isArray(data.events) ? data.events : [];
-    // Convert legacy v1 events (which didn't have `type`) to v2 actions seamlessly
     let prevA = 0, prevB = 0, prevGA = 0, prevGB = 0, prevSwapped = false;
     rawEvents = incoming.map((ev, idx) => {
       if (ev.type) {
         return { id: ev.id || (Date.now() + idx), time: Number(ev.time) || 0, type: ev.type, team: ev.team, rallyStart: ev.rallyStart ?? null };
       }
       let type = 'score', team = 'A';
-      if ((ev.gamesA || 0) > prevGA || (ev.gamesB || 0) > prevGB) {
-        type = 'nextGame';
-      } else if ((ev.scoreA || 0) === prevA && (ev.scoreB || 0) === prevB && Boolean(ev.swapped) !== prevSwapped) {
-        type = 'swap';
-      } else {
-        team = (ev.scoreA || 0) > prevA ? 'A' : 'B';
-      }
+      if ((ev.gamesA || 0) > prevGA || (ev.gamesB || 0) > prevGB) type = 'nextGame';
+      else if ((ev.scoreA || 0) === prevA && (ev.scoreB || 0) === prevB && Boolean(ev.swapped) !== prevSwapped) type = 'swap';
+      else team = (ev.scoreA || 0) > prevA ? 'A' : 'B';
       prevA = ev.scoreA || 0; prevB = ev.scoreB || 0;
       prevGA = ev.gamesA || 0; prevGB = ev.gamesB || 0;
       prevSwapped = Boolean(ev.swapped);
       return { id: ev.id || (Date.now() + idx), time: Number(ev.time) || 0, type, team, rallyStart: ev.rallyStart ?? null };
     });
-
     recomputeEvents();
   }
 
@@ -1524,7 +1981,7 @@
       try {
         pushUndo();
         applyLoadedData(JSON.parse(reader.result));
-        showToast(`✅ 已讀取專案檔（${rawEvents.length} 筆）`);
+        showToast(`✅ 已讀取紀錄（${rawEvents.length} 筆）`);
       } catch (err) {
         alert('讀取專案檔失敗：' + err.message);
       }
@@ -1533,7 +1990,6 @@
     e.target.value = '';
   });
 
-  // Auto-save draft to localStorage so refreshing phone browser never loses progress
   function saveDraft() {
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
@@ -1549,8 +2005,7 @@
           cutDeadTime: cutDeadTimeExportToggle.checked,
           autoLeadSec: parseFloat(autoRallySec.value),
           postPointSec: parseFloat(postPointSec.value),
-          resolution: exportResSelect.value,
-          fps: exportFpsSelect.value
+          resolution: exportResSelect.value
         },
         events: rawEvents
       }));
